@@ -1,0 +1,102 @@
+{
+ "T01": {
+  "none": true,
+  "low": true,
+  "high": true
+ },
+ "T02": {
+  "none": true,
+  "low": true,
+  "high": true
+ },
+ "T03": {
+  "none": true,
+  "low": true,
+  "high": true
+ },
+ "T04": {
+  "none": true,
+  "low": true,
+  "high": false
+ },
+ "T05": {
+  "none": true,
+  "low": true,
+  "high": true
+ },
+ "T06": {
+  "none": false,
+  "low": true,
+  "high": true
+ },
+ "T07": {
+  "none": false,
+  "low": true,
+  "high": true
+ },
+ "T08": {
+  "none": false,
+  "low": true,
+  "high": true
+ },
+ "T09": {
+  "none": false,
+  "low": true,
+  "high": true
+ },
+ "T10": {
+  "none": false,
+  "low": false,
+  "high": false
+ },
+ "T11": {
+  "none": false,
+  "low": false,
+  "high": false
+ },
+ "T12": {
+  "none": false,
+  "low": false,
+  "high": false
+ },
+ "T13": {
+  "none": false,
+  "low": true,
+  "high": true
+ },
+ "T14": {
+  "none": true,
+  "low": true,
+  "high": true
+ },
+ "T15": {
+  "none": true,
+  "low": true,
+  "high": true
+ },
+ "T16": {
+  "none": false,
+  "low": true,
+  "high": true
+ },
+ "T17": {
+  "none": false,
+  "low": false,
+  "high": true
+ },
+ "T18": {
+  "none": true,
+  "low": true,
+  "high": true
+ },
+ "T19": {
+  "none": false,
+  "low": true,
+  "high": true
+ },
+ "T20": {
+  "none": true,
+  "low": true,
+  "high": true
+ }
+}

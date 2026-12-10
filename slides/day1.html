@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · Tokens, prediction and how models are made · How Language Models Work</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day1.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="How Language Models Work" data-track="foundations" data-day="Day 1">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · How Language Models Work</div>
+  <h1>Tokens, prediction and how models are made</h1>
+  <p class="lead mt">Day 1: From the pieces a model reads to the stages that made it</p>
+  <div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>2 teaching days + capstone day</span><span>4 sessions · 3 labs</span><span>FND-AIC-102</span></div>
+  <aside class="notes"><p>Welcome. Introduce yourself and ask one calibrating question: "Who has sent the same text to a model in Arabic and in English and compared the answers?" The rhythm of the day: four sessions, three of them with a long lab; breaks when the room needs them (B). The case all day is Tandub Language Services, a fictional translation firm deciding what a small hosted model can be trusted with.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Tokens, prediction and how models are made</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Tokens and Arabic script</b><small>How a tokeniser splits Arabic and English text, and why the count is the unit of cost and of context</small></div></div><div class="item"><div><b>Session 2 · One token at a time</b><small>Attention in outline, a probability over the vocabulary at every step, and how temperature and top-p reshape it</small></div></div><div class="item"><div><b>Session 3 · How models are made</b><small>Pretraining, post-training, reasoning effort and the knowledge cut-off, read from a real model card into a labelled lifecycle diagram</small></div></div><div class="item"><div><b>Session 4 · Context windows and recall</b><small>What fits in a context window, what falls out, and how to test whether a fact placed in it is recalled</small></div></div></div>
+</section>
+
+<section class="slide" id="setup-check" data-n="3">
+  <div class="kicker">Before the first lab</div>
+  <h2>Open the setup notebook and run it once</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li><b>Colab:</b> open <code>labs/00_setup_check.ipynb</code> from the course page and run all cells.</li>
+      <li><b>A laptop:</b> clone the repository, then <code>cd labs</code> and <code>uv run jupyter lab</code>.</li>
+      <li>It loads two tokenisers, reads the case data and pings the model once if a key is set.</li>
+      <li>No key yet? Every lab runs on supplied logged runs and says so.</li>
+    </ul>
+    <div class="card c-teal"><h4>What proves it works</h4><p class="small mb0">The last line reads <code>ok: the data files are in place</code>, and the tokeniser line names two tokenisers.</p></div>
+  </div>
+  <aside class="notes"><p>Give the room five minutes. Typical failures: a corporate network that blocks the tokeniser download (the labs fall back to reference counts and say so), a key pasted with a trailing space, and the free tier answering 429 when twenty people ping at once: wait a minute and run again. Only synthetic course text is ever sent to the endpoint.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Tokens and Arabic script</h1>
+  <ul class="bullets outcomes"><li>Count the tokens of the same notice in Arabic and English with two tokenisers</li><li>Explain why diacritics, digits and names change a token count</li><li>Turn a tokens-per-word ratio into a cost and a context budget</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="tokens-not-words" data-lo="LO2" data-n="5" data-session="1">
+  <div class="kicker">What a model reads</div>
+  <h2>A model reads tokens, not words</h2>
+  <p class="lead">A staff memo of 12 words, as one tokeniser (o200k_base) splits it:</p>
+  <div class="tokens"><span>The</span><span> staff</span><span> meeting</span><span> moves</span><span> to</span><span> Sunday</span><span> </span><span>7</span><span> February</span><span> </span><span>202</span><span>7</span><span> in</span><span> room</span><span> </span><span>4</span><span>.</span></div>
+  <ul class="bullets mt">
+    <li><b>17 tokens</b> for 12 words: common words are one token, numbers break into pieces.</li>
+    <li>A tokeniser is a fixed vocabulary learnt before the model, plus rules to split any text into it.</li>
+    <li>Every count, price and limit you meet today is in tokens.</li>
+  </ul>
+  <aside class="notes"><p>The memo is not lab data: it is a parallel example, and the numbers come from <code>labs/_tools/slide_examples.py</code>. Point at "2027": the year is two tokens, "202" and "7". Ask the room to guess how many tokens the Arabic version takes before the next slide.</p></aside>
+</section>
+
+<section class="slide" id="same-memo-two-scripts" data-lo="LO2" data-n="6" data-session="1">
+  <div class="kicker">The same memo in two scripts</div>
+  <h2>The Arabic memo takes more tokens on both tokenisers</h2>
+  <table class="t">
+    <tr><th>Memo (12 words each)</th><th class="num">o200k_base</th><th class="num">LFM3-1.7B tokeniser</th></tr>
+    <tr><td>English</td><td class="num">17</td><td class="num">17</td></tr>
+    <tr class="hl"><td>Arabic</td><td class="num">21</td><td class="num">20</td></tr>
+  </table>
+  <p class="caption">Counted with <code>labs/_tools/slide_examples.py</code> on a memo written for the slide.</p>
+  <div class="callout note mt"><b>Two tokenisers, two counts.</b> Each model family has its own vocabulary, so a count belongs to a tokeniser, not to a text.</div>
+  <aside class="notes"><p>The second tokeniser is the one of the small open-weight model the course tests (LFM3-1.7B, 128,000-token vocabulary, per its model card). The first is a general byte-pair encoding from the tiktoken library. Both are examples of the tokeniser slot; swap in any other. Sources: the LFM3-1.7B model card on Hugging Face, read 25 November 2026.</p></aside>
+</section>
+
+<section class="slide" id="why-arabic-splits" data-lo="LO2" data-n="7" data-session="1">
+  <div class="kicker">Why the counts differ</div>
+  <h2>A vocabulary holds whole pieces of the text it was built from</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The vocabulary is learnt from a large text collection: frequent strings become single tokens.</li>
+      <li>Less Arabic in that collection means fewer whole Arabic words in the vocabulary.</li>
+      <li>Arabic attaches the article and some prepositions to the word: <span class="ar">الموظفين</span> is one word but often two tokens.</li>
+    </ul>
+    <div class="card c-cyan"><h4>The Arabic memo, split</h4><div class="tokens"><span>ي</span><span>ُن</span><span>قل</span><span> اجتماع</span><span> الموظ</span><span>فين</span><span> إلى</span><span> يوم</span></div><p class="small mb0">The first eight tokens on o200k_base.</p></div>
+  </div>
+  <aside class="notes"><p>Do not claim a fixed "Arabic penalty": it depends on the tokeniser and the text, which is exactly what lab 1.1 measures. Note the first word: a single diacritic (the damma on the first letter) already splits it.</p></aside>
+</section>
+
+<section class="slide" id="diacritics-cost" data-lo="LO2" data-n="8" data-session="1">
+  <div class="kicker">Diacritics</div>
+  <h2>Full diacritics nearly triple the memo's tokens</h2>
+  <div class="cols cols-3">
+    <div class="stat center"><div class="big">21</div><div class="lbl">plain Arabic memo</div></div>
+    <div class="stat center"><div class="big">59</div><div class="lbl">the same memo, fully diacritised</div></div>
+    <div class="stat center"><div class="big">22</div><div class="lbl">with Arabic-Indic digits</div></div>
+  </div>
+  <p class="caption">o200k_base; the LFM3 tokeniser gives 20, 52 and 21. From <code>labs/_tools/slide_examples.py</code>.</p>
+  <div class="callout tip mt"><b>Use them where they help a reader:</b> a name, a legal term, a word with two readings. Not on every line of a bulk notice.</div>
+  <aside class="notes"><p>Each diacritic is a separate character and most tokenisers give it a token of its own. The digits differ less: "٢٠٢٧" becomes three tokens, "2027" two. Ask: which of Tandub's notices would need diacritics at all?</p></aside>
+</section>
+
+<section class="slide" id="tokens-are-the-bill" data-lo="LO2" data-n="9" data-session="1">
+  <div class="kicker">Tokens as cost and context</div>
+  <h2>Tokens are both the bill and the budget</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Tokens in</b>prompt, examples, history</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Tokens out</b>the answer, and any reasoning</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Price</b>per million tokens, in and out</div>
+  </div>
+  <div class="cols cols-2 mt">
+    <div class="card c-amber"><h4>Cost</h4><p class="small mb0">1,000 messages of 30 tokens are 30,000 tokens; at 40 tokens, 40,000. At an example price of SAR 1.00 per million: SAR 0.030 against SAR 0.040.</p></div>
+    <div class="card c-purple"><h4>Context</h4><p class="small mb0">The window is counted in tokens too: a text that tokenises longer leaves less room for examples and history.</p></div>
+  </div>
+  <aside class="notes"><p>The price is an example, not a vendor's: prices change monthly and are kept out of the slides. The ratio is what transfers: a third more tokens is a third more cost and a third less room. In lab 1.1 you write the same two lines for Tandub's real notice volume.</p></aside>
+</section>
+
+<section class="slide" id="what-tandub-asks" data-lo="LO2" data-n="10" data-session="1">
+  <div class="kicker">The case</div>
+  <h2>Tandub's question: what does each language cost us?</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>About <b>6,000 notices a month</b> in each language: deliveries, quotes, reminders, invoices.</li>
+      <li>Names, reference codes, dates and amounts in every notice.</li>
+      <li>Some staff write with full diacritics; some write Arabic-Indic digits.</li>
+      <li>The quality team wants numbers before any model drafts a notice.</li>
+    </ul>
+    <div class="card c-teal"><h4>Your output</h4><p class="small mb0">A tokens-per-word table for two tokenisers, a cost line and a context line, and two claims for the behaviour sheet, each with its run id.</p></div>
+  </div>
+  <aside class="notes"><p>Remind the room of the firm's own rule, modelled on SDAIA's Generative AI Guidelines for Government (SDAIA-P116), which limit government use of these tools to data classified public: Tandub sends only synthetic or public text to a hosted model. That is why the case data is synthetic.</p></aside>
+</section>
+
+<section class="slide" id="check-tokens" data-lo="LO2" data-n="11" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which change cuts the token bill of a bulk notice most?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-tokens-q1">
+    <p class="lead">A team sends 5,000 short Arabic reminders a week, written with full diacritics and Western digits. Which single change lowers their token count most?</p>
+    <div class="opts">
+      <div class="opt" data-why="Counts words, not tokens: fewer words can still split into as many tokens" data-k="A">Shorter words where a synonym exists</div>
+      <div class="opt" data-ok data-k="B">Dropping the diacritics from the bulk text</div>
+      <div class="opt" data-why="Assumes Arabic-Indic digits are cheaper; on both tokenisers they cost slightly more" data-k="C">Switching to Arabic-Indic digits</div>
+      <div class="opt" data-why="Moves the cost to the English notice instead of removing it; the Arabic one is still sent" data-k="D">Sending an English copy as well</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Each diacritic tends to be its own token: on the memo they took the count from 21 to 59.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. If many pick A, return to the token chips: a short word can still be two tokens. If many pick C, show the digits stat again.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-1" data-auto="lab" data-lab="1.1" data-label="Lab 1.1" data-n="12" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.1 · 80 min</div><h2>Arabic and English token counts</h2><p class="lead small">A tokens-per-word table for 24 parallel notices across two tokenisers, with what it means for cost and context</p><a class="nb" href="../labs/D1_1_token_counts.ipynb">D1_1_token_counts.ipynb</a></div><ul class="checklist"><li>Run the setup cell and load the 24 parallel notices <span class="min">5 min</span></li><li>Count the tokens of every notice with both tokenisers <span class="min">15 min</span></li><li>Build the tokens-per-word table by language and tokeniser <span class="min">15 min</span></li><li>Find the notices that cost most and say why: diacritics, digits, names <span class="min">15 min</span></li><li>Write the cost line and the context line for one month of notices <span class="min">20 min</span></li><li>Write two claims for the behaviour sheet and log the run <span class="min">10 min</span></li><li class="stretch">✱ Stretch: Add a third encoding and say whether the Arabic penalty shrinks</li></ul></div>
+  <aside class="notes"><p><b>AI-off:</b> no assistant for this lab. Walk the room during task 2 and ask each participant to print one Arabic notice token by token before counting. Typical problems: counting words with a regular expression that splits on punctuation (use <code>split()</code>), and dividing per notice instead of totals. Without network the lab reads the reference counts and says so.</p></aside>
+</section>
+
+<section class="slide" id="debrief-1-1" data-lo="LO2" data-n="13" data-session="1">
+  <div class="kicker">Lab 1.1 debrief</div>
+  <h2>On Tandub's notices, Arabic takes 18% to 28% more tokens</h2>
+  <table class="t small">
+    <tr><th>24 notices</th><th class="num">o200k_base</th><th class="num">LFM3 tokeniser</th></tr>
+    <tr><td>Tokens per word, English</td><td class="num">2.09</td><td class="num">2.18</td></tr>
+    <tr><td>Tokens per word, Arabic</td><td class="num">3.07</td><td class="num">2.96</td></tr>
+    <tr class="hl"><td>Arabic tokens / English tokens, whole notices</td><td class="num">1.28</td><td class="num">1.18</td></tr>
+    <tr><td>Extra tokens: full diacritics (3 notices)</td><td class="num">+128.0%</td><td class="num">+104.5%</td></tr>
+    <tr><td>Extra tokens: Arabic-Indic digits (4 notices)</td><td class="num">+8.6%</td><td class="num">+10.1%</td></tr>
+    <tr><td>Notices that fit in 8,000 tokens, English / Arabic</td><td class="num">242 / 188</td><td class="num">231 / 195</td></tr>
+  </table>
+  <aside class="notes"><p>These are the solution run of lab 1.1 (real tokenisers, no model). Tokens per word overstates the gap because an Arabic notice has fewer words; the whole-notice ratio is what is billed. The three diacritised notices are part of the 24, so they lift the Arabic total. Ask two participants to read out the claims they logged, and check each one names its run id.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-n="14">
+  <div class="kicker">Session 2</div>
+  <h1>One token at a time</h1>
+  <ul class="bullets outcomes"><li>Describe generation as repeated next-token prediction over a probability table</li><li>Predict how temperature changes the share of each next token</li><li>Check a prediction against logged samples drawn with a fixed seed</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="generation-loop" data-lo="LO1" data-n="15" data-session="2">
+  <div class="kicker">How text comes out</div>
+  <h2>Generation is one prediction, repeated</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Read</b>the tokens so far</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Score</b>every token of the vocabulary</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-purple frag" data-frag="c"><b>3 · Pick</b>one token from those scores</div>
+    <div class="arrow frag" data-frag="d">→</div><div class="step c-coral frag" data-frag="d"><b>4 · Append</b>and go back to 1</div>
+  </div>
+  <div class="callout tip mt frag"><b>Takeaway.</b> A paragraph is hundreds of these steps; nothing in the loop checks a fact.</div>
+  <aside class="notes"><p>Press once per step. The loop stops at an end token or a length limit. Ask: where in this loop could the model "look up" anything? Nowhere: only text already in the context, which is why retrieval and tools (Day 2) put text there.</p></aside>
+</section>
+
+<section class="slide" id="attention-outline" data-lo="LO1" data-n="16" data-session="2">
+  <div class="kicker">Transformers and attention, in outline</div>
+  <h2>Attention lets each position weigh every earlier token</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Each token becomes a vector (an embedding).</li>
+      <li>Attention layers let each position mix in the tokens it finds relevant, earlier ones only.</li>
+      <li>After many layers, the last position's vector is turned into one score per vocabulary token.</li>
+      <li>Not every model is all attention: the small model tested here mixes attention with convolution layers.</li>
+    </ul>
+    <div class="card c-navy tint"><h4>The model under test</h4><p class="small mb0">24 layers: 13 gated short convolutions, 5 sliding-window attention, 6 global attention; 1.73 billion parameters.</p></div>
+  </div>
+  <aside class="notes"><p>Keep this at outline level: the specialist courses build one. The card numbers come from the LFM3-1.7B model card (read 25 November 2026). Sliding-window attention looks at a recent stretch only; global attention at the whole context. That design choice is one reason to test recall rather than assume it.</p></aside>
+</section>
+
+<section class="slide" id="a-table-per-step" data-lo="LO1" data-n="17" data-session="2">
+  <div class="kicker">The output of one step</div>
+  <h2>Each step ends in a probability table over the next token</h2>
+  <p class="lead">A made-up table for "The meeting was moved to":</p>
+  <div class="bars">
+    <div class="row"><span>" Sunday"</span><div class="bar c-teal" style="--w:100%"></div><span class="val">0.40</span></div>
+    <div class="row"><span>" next"</span><div class="bar c-cyan" style="--w:62%"></div><span class="val">0.25</span></div>
+    <div class="row"><span>" the"</span><div class="bar c-purple" style="--w:50%"></div><span class="val">0.20</span></div>
+    <div class="row"><span>" room"</span><div class="bar c-amber" style="--w:25%"></div><span class="val">0.10</span></div>
+    <div class="row"><span>" noon"</span><div class="bar c-coral" style="--w:12%"></div><span class="val">0.05</span></div>
+  </div>
+  <p class="caption">An endpoint can return this as logprobs: the natural logarithm of each probability.</p>
+  <aside class="notes"><p>The table is invented for the slide; the lab uses three other tables. A real vocabulary has about 100,000 or more entries; the endpoint returns the top few on request (top_logprobs, up to 20 on the endpoint used here, per its parameter documentation). Note the leading space: " Sunday" and "Sunday" are different tokens.</p></aside>
+</section>
+
+<section class="slide" id="temperature-reshapes" data-lo="LO1" data-n="18" data-session="2">
+  <div class="kicker">Temperature</div>
+  <h2>Temperature sharpens or flattens the table before the pick</h2>
+  <table class="t">
+    <tr><th>Token</th><th class="num">T = 0</th><th class="num">T = 0.7</th><th class="num">T = 1.5</th></tr>
+    <tr><td>" Sunday"</td><td class="num">1.00</td><td class="num">0.48</td><td class="num">0.33</td></tr>
+    <tr><td>" next"</td><td class="num">0</td><td class="num">0.25</td><td class="num">0.24</td></tr>
+    <tr><td>" the"</td><td class="num">0</td><td class="num">0.18</td><td class="num">0.21</td></tr>
+    <tr><td>" room"</td><td class="num">0</td><td class="num">0.07</td><td class="num">0.13</td></tr>
+    <tr><td>" noon"</td><td class="num">0</td><td class="num">0.02</td><td class="num">0.08</td></tr>
+  </table>
+  <p class="caption">Each logprob divided by T, then renormalised; T = 0 always takes the top token. Computed by <code>labs/_tools/slide_examples.py</code>.</p>
+  <aside class="notes"><p>Walk one cell: at T = 0.7 the gap between " Sunday" and " next" widens, from 0.40 against 0.25 to 0.48 against 0.25. At 1.5 the rare tokens gain. In the lab you do one of these by hand on paper first: AI-off.</p></aside>
+</section>
+
+<section class="slide" id="top-p" data-lo="LO1" data-n="19" data-session="2">
+  <div class="kicker">Top-p</div>
+  <h2>Top-p keeps the smallest set that covers a share of the probability</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Sort the tokens, add their probabilities until the sum reaches p.</li>
+      <li>Drop the rest, renormalise, then sample.</li>
+      <li>On the slide table with p = 0.9: 0.40 + 0.25 + 0.20 = 0.85, so " room" joins too; " noon" is dropped.</li>
+    </ul>
+    <div class="card c-amber"><h4>Why it matters</h4><p class="small mb0">A high temperature with no top-p lets very unlikely tokens through: in a notice, a wrong date or a stray word.</p></div>
+  </div>
+  <aside class="notes"><p>Temperature changes the shape; top-p cuts the tail. Many endpoints apply both. The stretch item of lab 1.2 asks for top-p 0.9 on the three lab tables.</p></aside>
+</section>
+
+<section class="slide" id="seed-not-truth" data-lo="LO1" data-n="20" data-session="2">
+  <div class="kicker">Seeds and repeatability</div>
+  <h2>A seed repeats the draws, not the truth</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>A seed fixes</h4><p class="small mb0">The random numbers the sampler uses: same table, same seed, same tokens.</p></div>
+    <div class="card c-coral"><h4>A seed does not fix</h4><p class="small mb0">The model version, the endpoint's own settings or the hardware: change any of them and the table changes.</p></div>
+  </div>
+  <div class="callout warn mt"><b>Fluent is not verified.</b> SDAIA's Generative AI Guidelines for Public (SDAIA-P115, section 5.3) put the duty to verify generated content on the user.</div>
+  <aside class="notes"><p>A behaviour-sheet claim about variability should state the temperature, the seed and the date of the run. Source for the guideline: SDAIA-P115, version 1, May 2025, section 5.3 "Misinformation and hallucination" («المعلومات الخاطئة و"الهلوسة"»), read in English and Arabic on 25 November 2026.</p></aside>
+</section>
+
+<section class="slide" id="check-sampling" data-lo="LO1" data-n="21" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does temperature 0 guarantee?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-sampling-q1">
+    <p class="lead">A colleague sets temperature 0 for every client notice "so the model cannot make mistakes". What does the setting actually give her?</p>
+    <div class="opts">
+      <div class="opt" data-why="Confuses the most likely continuation with a checked one: the top token can be wrong" data-k="A">Answers checked against the source</div>
+      <div class="opt" data-why="Assumes the table is fixed everywhere: another model version or endpoint changes it" data-k="B">The same notice on every endpoint</div>
+      <div class="opt" data-why="Mixes up sampling and length: the length limit is a separate setting" data-k="C">Shorter notices with fewer tokens</div>
+      <div class="opt" data-ok data-k="D">The top token at each step, from this model</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> T = 0 removes the randomness of the pick. The table, and any error in it, stay as they were.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Many rooms pick A: go back to the generation loop and ask where a check happens.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-2" data-auto="lab" data-lab="1.2" data-label="Lab 1.2" data-n="22" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.2 · 85 min</div><h2>Sampling at three temperatures</h2><p class="lead small">Predictions for three probability tables at three temperatures, checked against 20 logged samples per setting</p><a class="nb" href="../labs/D1_2_sampling.ipynb">D1_2_sampling.ipynb</a></div><ul class="checklist"><li>Load the three probability tables and read the top tokens <span class="min">10 min</span></li><li>Apply a temperature by hand to one table <span class="min">15 min</span></li><li>Predict the share of each token at temperatures 0, 0.7 and 1.5 <span class="min">15 min</span></li><li>Draw 20 samples per setting with a fixed seed and compare <span class="min">20 min</span></li><li>Check your predictions against the 20 logged samples per setting <span class="min">15 min</span></li><li>Write the explanation of generation and log the run <span class="min">10 min</span></li><li class="stretch">✱ Stretch: Add top-p 0.9 and say which tokens it removes from each table</li></ul></div>
+  <aside class="notes"><p><b>AI-off.</b> Insist on the paper calculation of task 2 before any code. The three lab tables are course-made and the 20 logged samples per setting were drawn from them by a script: the lab tests predictions against sampling, and the notebook says so. Participants with a key get one live first-token table from the model in task 5; it will not match the course table, which is a finding for the sheet, not an error.</p></aside>
+</section>
+
+<section class="slide" id="debrief-1-2" data-lo="LO1" data-n="23" data-session="2">
+  <div class="kicker">Lab 1.2 debrief</div>
+  <h2>Twenty draws land near the prediction, and T = 0 lands on it</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>At T = 0 the gap between predicted and logged share of the top token was 0 in all three tables.</li>
+      <li>At T = 0.7 the largest gaps were 0.20: twenty draws are few.</li>
+      <li>Mean gap over the nine settings: 0.072.</li>
+    </ul>
+    <div class="callout note"><b>What this tested.</b> Your arithmetic against sampling from course-made tables. It says nothing yet about a model: that needs your live runs.</div>
+  </div>
+  <aside class="notes"><p>Numbers from the solution run of lab 1.2 on the supplied logged samples (source "stand-in", drawn by <code>labs/_tools/make_runs.py</code> from the course-made tables). Ask: how many draws would make a gap of 0.20 unlikely? A few hundred; the free tier allows 50 requests a day, which is why the sheet states the number of runs behind each claim.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-n="24">
+  <div class="kicker">Session 3</div>
+  <h1>How models are made</h1>
+  <ul class="bullets outcomes"><li>Place pretraining, post-training and reasoning effort on one lifecycle diagram</li><li>Read a model card for what it states and what it leaves out</li><li>Explain what a knowledge cut-off limits and how fresh context works around it</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="three-stages" data-lo="LO3" data-n="25" data-session="3">
+  <div class="kicker">From text to assistant</div>
+  <h2>Two training stages make the model; effort is spent when it answers</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Pretraining</b>predict the next token over a huge text collection</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>Post-training</b>examples and rewards that shape an assistant</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>Answer time</b>reasoning tokens before the reply, if enabled</div>
+  </div>
+  <div class="callout tip mt frag"><b>Takeaway.</b> Knowledge comes mostly from pretraining; manner, format and tool use mostly from post-training.</div>
+  <aside class="notes"><p>This is the skeleton of the lifecycle diagram participants label at the end of the session (LO3 evidence). Keep FND-AIC-101 in mind: pretraining is still "minimise a loss on examples", at a vast scale and with the next token as the label.</p></aside>
+</section>
+
+<section class="slide" id="pretraining" data-lo="LO3" data-n="26" data-session="3">
+  <div class="kicker">Pretraining</div>
+  <h2>Pretraining reads trillions of tokens to predict the next one</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The label of every position is simply the token that follows it.</li>
+      <li>What the collection holds, the model can echo; what it lacks, the model guesses.</li>
+      <li>The collection stops at a date: the <b>knowledge cut-off</b>.</li>
+    </ul>
+    <div class="card c-teal"><h4>The model under test, per its card</h4><p class="small mb0">22 trillion tokens in two stages; the last 3.5 trillion are curated data with more agent traces and tool calls, and extend the context to 256K tokens.</p></div>
+  </div>
+  <aside class="notes"><p>Source: LFM3-1.7B model card, "Training" section, read 25 November 2026. The card does not list the languages' shares of the collection, so it cannot explain the Arabic token counts of lab 1.1; say so if asked.</p></aside>
+</section>
+
+<section class="slide" id="post-training" data-lo="LO3" data-n="27" data-session="3">
+  <div class="kicker">Post-training</div>
+  <h2>Post-training teaches the manner of an assistant</h2>
+  <table class="t small">
+    <tr><th>Stage on the card</th><th>What it shapes</th></tr>
+    <tr><td>Supervised fine-tuning, 1.75 trillion tokens</td><td>Chat, reasoning, tool-call formats</td></tr>
+    <tr><td>Reinforcement learning with a length penalty</td><td>Concise answers on checkable tasks</td></tr>
+    <tr><td>On-policy distillation from six specialist teachers</td><td>One model with the teachers' skills</td></tr>
+    <tr><td>Agentic reinforcement learning</td><td>Behaviour inside agent harnesses</td></tr>
+  </table>
+  <div class="callout warn mt"><b>A side effect to test:</b> rewards for pleasing answers can teach agreement with the user. Session 2.3 calls it sycophancy.</div>
+  <aside class="notes"><p>Stages from the LFM3-1.7B model card. The sycophancy link is a general one, not a claim about this model: whether it shows up here is something a participant can test and put on the sheet.</p></aside>
+</section>
+
+<section class="slide" id="reasoning-effort" data-lo="LO3" data-n="28" data-session="3">
+  <div class="kicker">Reasoning effort and test-time compute</div>
+  <h2>Reasoning effort buys thinking tokens at answer time</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>A reasoning model writes tokens before its answer: more tokens, more chances to correct itself.</li>
+      <li>The endpoint used here takes an effort level, from none to high and above.</li>
+      <li>Reasoning tokens are billed as output tokens, whether or not you see them.</li>
+    </ul>
+    <div class="card c-coral"><h4>The open question</h4><p class="small mb0">On which tasks does extra effort change the answer, and what does each right answer then cost? Lab 2.2 measures it.</p></div>
+  </div>
+  <aside class="notes"><p>Sources: OpenRouter documentation on reasoning tokens (effort levels, billing as output) and on request parameters, read 25 November 2026. The model card says reasoning is enabled by default and that turning it off "can be inconsistent". Whether this endpoint honours each effort level for this model was not verified when the course was built; the lab logs the reasoning tokens so you can see it.</p></aside>
+</section>
+
+<section class="slide" id="knowledge-cutoff" data-lo="LO3" data-n="29" data-session="3">
+  <div class="kicker">Knowledge cut-off</div>
+  <h2>After the cut-off the model has no facts, only guesses</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>What a cut-off limits</h4><p class="small mb0">Anything that happened or changed after the collection was frozen: a new rate card, a renamed unit, this year's edition of a style guide.</p></div>
+    <div class="card c-teal"><h4>What works around it</h4><p class="small mb0">Putting the current document in the context (retrieval, Day 2), and asking the model to answer from it only.</p></div>
+  </div>
+  <div class="callout note mt"><b>Finding.</b> The card of the model under test states no knowledge cut-off date. Asking the model for its own cut-off is not evidence either.</div>
+  <aside class="notes"><p>Checked on the LFM3-1.7B model card on 25 November 2026: no cut-off date is stated. A sheet claim can say exactly that. Tandub's own example: its 2026 rate card was superseded on 1 January 2027; a model trained before then can only know the old one.</p></aside>
+</section>
+
+<section class="slide" id="read-the-card" data-lo="LO3" data-n="30" data-session="3">
+  <div class="kicker">The model card as evidence</div>
+  <h2>Read a model card for what it states and what it leaves out</h2>
+  <table class="t small">
+    <tr><th>The card states</th><th>The card leaves out</th></tr>
+    <tr><td>Parameters, layers, context length, vocabulary size</td><td>The knowledge cut-off date</td></tr>
+    <tr><td>Training stages and token counts</td><td>Each language's share of the text collection</td></tr>
+    <tr><td>Supported languages, Arabic among them</td><td>Measured Arabic quality on your kind of text</td></tr>
+    <tr><td>A licence, and where it is not recommended</td><td>Behaviour on your own tasks</td></tr>
+  </table>
+  <p class="caption">LFM3-1.7B model card on Hugging Face, read 25 November 2026.</p>
+  <aside class="notes"><p>The right-hand column is what the behaviour sheet fills with logged runs. The card says the model is not recommended for complex multi-step reasoning because of its size: a claim participants can test in lab 2.2.</p></aside>
+</section>
+
+<section class="slide" id="label-the-lifecycle" data-lo="LO3" data-n="31" data-session="3">
+  <div class="kicker">Activity, 10 minutes</div>
+  <h2>Label the lifecycle of the model under test</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Stage 1</b>name, data, what it gives</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Stage 2</b>name, methods, what it gives</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>At answer time</b>setting, cost, what it may buy</div>
+  </div>
+  <ul class="bullets mt">
+    <li>Mark on it where the knowledge cut-off falls, and what the card says about it.</li>
+    <li>Mark where your Day 2 effort runs will go, and where retrieval adds fresh text.</li>
+  </ul>
+  <aside class="notes"><p>Pairs, on paper or in the notebook's markdown. This diagram is the LO3 evidence and goes into the behaviour sheet repository. A good diagram says "cut-off: not stated on the card" rather than inventing a date. After ten minutes, ask two pairs to show theirs.</p></aside>
+</section>
+
+<section class="slide" id="check-lifecycle" data-lo="LO3" data-n="32" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where does a new fact come from?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-lifecycle-q1">
+    <p class="lead">Tandub issued a new style guide last month. A model released a year ago is asked which edition is in force. What would let it answer correctly?</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">The new guide placed in the prompt, with an instruction to answer from it</div>
+      <div class="opt" data-why="Treats effort as a source of facts: more thinking over the same knowledge cannot reach a newer document" data-k="B">A higher reasoning-effort level for the question</div>
+      <div class="opt" data-why="Treats sampling as knowledge: a lower temperature picks the likeliest old answer more reliably" data-k="C">A temperature of 0 so that it answers carefully</div>
+      <div class="opt" data-why="Assumes the model knows its own cut-off; its answer about itself is one more generated text" data-k="D">Asking the model first for its cut-off date</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Facts after the cut-off reach the model only as text in its context.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. This sets up Day 2: retrieval as fresh context.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-n="33">
+  <div class="kicker">Session 4</div>
+  <h1>Context windows and recall</h1>
+  <ul class="bullets outcomes"><li>Explain a context window as a token budget shared by input and output</li><li>Design a recall test with one fact at five positions and three lengths</li><li>Read a recall table without claiming more than the runs show</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="window-budget" data-lo="LO3" data-n="34" data-session="4">
+  <div class="kicker">The context window</div>
+  <h2>A context window is one token budget for input and output</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Instructions, documents, history and the answer share it.</li>
+      <li>Past the limit, text is cut or the request is refused.</li>
+      <li>The model under test lists 256K tokens, input and output together.</li>
+    </ul>
+    <div class="callout warn"><b>In the window is not the same as used.</b> A fact can sit inside the budget and still be missed or confused with a similar one.</div>
+  </div>
+  <aside class="notes"><p>256K from the model card ("input + output"). The endpoint's listing also caps output tokens per request. Tie back to lab 1.1: Arabic text fills the same window faster.</p></aside>
+</section>
+
+<section class="slide" id="recall-test-design" data-lo="LO3 LO5" data-n="35" data-session="4">
+  <div class="kicker">Designing a recall test</div>
+  <h2>One fact, five positions, three lengths, one near-twin</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Positions</h4><p class="small mb0">0, 0.25, 0.5, 0.75, 1: from the first line to the last.</p></div>
+    <div class="card c-cyan"><h4>Lengths</h4><p class="small mb0">Short, medium and long stretches of the same archive.</p></div>
+    <div class="card c-coral"><h4>A near-twin</h4><p class="small mb0">A similar note with a code one character away, so a lucky guess is visible.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Score by code:</b> right, near-twin or missed. Never by reading the answer and deciding it "looks right".</div>
+  <aside class="notes"><p>Fifteen prompts in all. Free tiers allow about 20 requests a minute and 50 a day without credits (OpenRouter limits page, read 25 November 2026), so the lab sends five live prompts and reads the other ten from the logged runs.</p></aside>
+</section>
+
+<section class="slide" id="one-cell-one-run" data-lo="LO3 LO5" data-n="36" data-session="4">
+  <div class="kicker">Reading the result</div>
+  <h2>One run per cell is an anecdote, not a rate</h2>
+  <ul class="bullets">
+    <li>A cell can flip on a second run with another seed.</li>
+    <li>Say what produced each cell: a live call, on which model and day, or a supplied log.</li>
+    <li>Write the claim at the size of the evidence: "missed at position 0.5 of the long haystack in one run".</li>
+  </ul>
+  <div class="callout note mt"><b>Lost context</b> is a failure mode of Session 2.3: the fact was given, and the answer ignores it.</div>
+  <aside class="notes"><p>This is the habit the whole sheet depends on: claims sized to their runs. Ask: what would you need to say "the model loses facts in the middle"? Several runs per cell, and the same pattern across lengths.</p></aside>
+</section>
+
+<section class="slide" id="check-recall" data-lo="LO3" data-n="37" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does a 256K window tell you about recall?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-recall-q1">
+    <p class="lead">The quality lead says: "The window is 256K tokens and our archive extract is 11,000, so the model will find any line in it." What is the best reply?</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats the window as the problem: the extract fits, so a bigger window changes nothing" data-k="A">We need a model with a larger window first</div>
+      <div class="opt" data-why="Confuses tokens with recall: a shorter text can help, but it is no proof the line is used" data-k="B">It is fine once diacritics are removed</div>
+      <div class="opt" data-ok data-k="C">Fitting is not finding: test the line at several positions</div>
+      <div class="opt" data-why="Treats sampling as the cause of a miss: at T = 0 a missed fact is missed every time" data-k="D">Set the temperature to 0 and it will find it</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The window limits what can be read in; recall at each position has to be measured.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Spread check across the deck: B, D, A, C.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-3" data-auto="lab" data-lab="1.3" data-label="Lab 1.3" data-n="38" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.3 · 80 min</div><h2>Long-context recall at five positions</h2><p class="lead small">A recall table for one archive fact placed at five positions in haystacks of three lengths</p><a class="nb" href="../labs/D1_3_recall.ipynb">D1_3_recall.ipynb</a></div><ul class="checklist"><li>Check the endpoint and key, or switch to the logged runs <span class="min">10 min</span></li><li>Build haystacks of three lengths from the archive <span class="min">15 min</span></li><li>Place the fact at five positions and send each prompt <span class="min">20 min</span></li><li>Score the answers by code and build the recall table <span class="min">20 min</span></li><li>Write what the table shows and what it does not, and log the run <span class="min">15 min</span></li><li class="stretch">✱ Stretch: Place two facts at once and test whether the second one is recalled</li></ul></div>
+  <aside class="notes"><p><b>AI-tutor for code.</b> Task 1 checks the key; without one the lab reads all fifteen logged answers. The logged answers are a stand-in chosen by the course author so that the scoring meets a right answer, a near-twin and a miss: they say nothing about any model, and the notebook prints that notice. With a key, five prompts of one length go live: 429 means wait a minute.</p></aside>
+</section>
+
+<section class="slide" id="debrief-1-3" data-lo="LO3 LO5" data-n="39" data-session="4">
+  <div class="kicker">Lab 1.3 debrief</div>
+  <h2>Your table is only as good as the source of each cell</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The supplied logs give 11 right of 15, two near-twins and two misses: placed by the course author to exercise the scorer.</li>
+      <li>Your live cells, if any, are the only ones about a model.</li>
+      <li>Compare your live row with the logged row: same pattern, or not?</li>
+    </ul>
+    <div class="card c-coral"><h4>For the sheet</h4><p class="small mb0">One recall claim, sized to the live runs behind it, with run ids, model and date.</p></div>
+  </div>
+  <aside class="notes"><p>Do not present the stand-in pattern as a finding about long contexts. If participants with keys got live rows, collect two or three on the board and compare: that is real evidence, small as it is.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-n="40" data-session="4">
+  <div class="kicker">Day 1 wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Tokens are the unit</h4><p class="small mb0">Of cost and of context; the same text costs differently in Arabic and English, and per tokeniser.</p></div>
+    <div class="card c-cyan"><h4>One token at a time</h4><p class="small mb0">A table at each step, reshaped by temperature; T = 0 is repeatable, not correct.</p></div>
+    <div class="card c-coral"><h4>Made in stages</h4><p class="small mb0">Pretraining gives knowledge up to a cut-off; post-training gives manner; the window holds what is fresh.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant to check that labs/runs/ holds runs 1.1, 1.2 and 1.3: they are the start of the behaviour sheet.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-n="41" data-session="4">
+  <div class="kicker">Before Day 2</div>
+  <h2>Bring a working key and your three runs</h2>
+  <ul class="bullets">
+    <li>A key for the endpoint in <code>labs/.env</code> or a Colab secret, checked with the setup notebook.</li>
+    <li>Your <code>labs/runs/</code> folder from today.</li>
+    <li>Your lifecycle diagram: tomorrow's effort runs go on it.</li>
+  </ul>
+  <aside class="notes"><p>Day 2 has the tool-calling loop, the effort lab, the failure modes and the scenario check at the end of the day (AI-off, devices away).</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:08Z","version":"2027.1.0","commit":"c61cd70"},"course":{"id":"fnd-aic-102","code":"FND-AIC-102","title":"How Language Models Work","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-aic-102/","repo":"SDAIAAcademy/fnd-aic-102","home":"../index.html"},"deck":{"id":"day1","kind":"day","day":1,"label":"Day 1","title":"Tokens, prediction and how models are made","prev":null,"next":"day2.html","md":"day1.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Tokens and Arabic script","slide":"s1","outcomes":["Count the tokens of the same notice in Arabic and English with two tokenisers","Explain why diacritics, digits and names change a token count","Turn a tokens-per-word ratio into a cost and a context budget"],"minutes":125,"lab":{"id":"1.1","title":"Arabic and English token counts","minutes":80,"href":"../labs/D1_1_token_counts.ipynb"}},{"n":2,"label":"Session 2","title":"One token at a time","slide":"s2","outcomes":["Describe generation as repeated next-token prediction over a probability table","Predict how temperature changes the share of each next token","Check a prediction against logged samples drawn with a fixed seed"],"minutes":125,"lab":{"id":"1.2","title":"Sampling at three temperatures","minutes":85,"href":"../labs/D1_2_sampling.ipynb"}},{"n":3,"label":"Session 3","title":"How models are made","slide":"s3","outcomes":["Place pretraining, post-training and reasoning effort on one lifecycle diagram","Read a model card for what it states and what it leaves out","Explain what a knowledge cut-off limits and how fresh context works around it"],"minutes":45,"lab":null},{"n":4,"label":"Session 4","title":"Context windows and recall","slide":"s4","outcomes":["Explain a context window as a token budget shared by input and output","Design a recall test with one fact at five positions and three lengths","Read a recall table without claiming more than the runs show"],"minutes":95,"lab":{"id":"1.3","title":"Long-context recall at five positions","minutes":80,"href":"../labs/D1_3_recall.ipynb"}}],"slides":[{"id":"title","n":1,"title":"Tokens, prediction and how models are made","kind":"title","session":0,"hash":"691f5da6","md":"#### [day1#title] Tokens, prediction and how models are made\n\n*SDAIA Academy · How Language Models Work*\n\nDay 1: From the pieces a model reads to the stages that made it\n\nData & AI Foundations Track · 2 teaching days + capstone day · 4 sessions · 3 labs · FND-AIC-102","notes":"Welcome. Introduce yourself and ask one calibrating question: \"Who has sent the same text to a model in Arabic and in English and compared the answers?\" The rhythm of the day: four sessions, three of them with a long lab; breaks when the room needs them (B). The case all day is Tandub Language Services, a fictional translation firm deciding what a small hosted model can be trusted with.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"Tokens, prediction and how models are made","kind":"content","session":0,"hash":"77201cc7","md":"#### [day1#agenda] Tokens, prediction and how models are made\n\n*Today*\n\n- **Session 1 · Tokens and Arabic script**: How a tokeniser splits Arabic and English text, and why the count is the unit of cost and of context\n- **Session 2 · One token at a time**: Attention in outline, a probability over the vocabulary at every step, and how temperature and top-p reshape it\n- **Session 3 · How models are made**: Pretraining, post-training, reasoning effort and the knowledge cut-off, read from a real model card into a labelled lifecycle diagram\n- **Session 4 · Context windows and recall**: What fits in a context window, what falls out, and how to test whether a fact placed in it is recalled","notes":"","minutes":null,"lo":[]},{"id":"setup-check","n":3,"title":"Open the setup notebook and run it once","kind":"content","session":0,"hash":"42ec6998","md":"#### [day1#setup-check] Open the setup notebook and run it once\n\n*Before the first lab*\n\n- **Colab:** open `labs/00_setup_check.ipynb` from the course page and run all cells.\n- **A laptop:** clone the repository, then `cd labs` and `uv run jupyter lab`.\n- It loads two tokenisers, reads the case data and pings the model once if a key is set.\n- No key yet? Every lab runs on supplied logged runs and says so.\n\n- **What proves it works.** The last line reads `ok: the data files are in place`, and the tokeniser line names two tokenisers.","notes":"Give the room five minutes. Typical failures: a corporate network that blocks the tokeniser download (the labs fall back to reference counts and say so), a key pasted with a trailing space, and the free tier answering 429 when twenty people ping at once: wait a minute and run again. Only synthetic course text is ever sent to the endpoint.","minutes":null,"lo":[]},{"id":"s1","n":4,"title":"Tokens and Arabic script","kind":"section","session":1,"hash":"ffcb29fe","md":"#### [day1#s1] Tokens and Arabic script\n\n*Session 1*\n\n- Count the tokens of the same notice in Arabic and English with two tokenisers\n- Explain why diacritics, digits and names change a token count\n- Turn a tokens-per-word ratio into a cost and a context budget","notes":"","minutes":null,"lo":["LO2"]},{"id":"tokens-not-words","n":5,"title":"A model reads tokens, not words","kind":"content","session":1,"hash":"d20ad48b","md":"#### [day1#tokens-not-words] A model reads tokens, not words\n\n*What a model reads*\n\nA staff memo of 12 words, as one tokeniser (o200k_base) splits it:\n\n`The` ` staff` ` meeting` ` moves` ` to` ` Sunday` ` ` `7` ` February` ` ` `202` `7` ` in` ` room` ` ` `4` `.`\n\n- **17 tokens** for 12 words: common words are one token, numbers break into pieces.\n- A tokeniser is a fixed vocabulary learnt before the model, plus rules to split any text into it.\n- Every count, price and limit you meet today is in tokens.","notes":"The memo is not lab data: it is a parallel example, and the numbers come from `labs/_tools/slide_examples.py`. Point at \"2027\": the year is two tokens, \"202\" and \"7\". Ask the room to guess how many tokens the Arabic version takes before the next slide.","minutes":null,"lo":["LO2"]},{"id":"same-memo-two-scripts","n":6,"title":"The Arabic memo takes more tokens on both tokenisers","kind":"content","session":1,"hash":"a2e07777","md":"#### [day1#same-memo-two-scripts] The Arabic memo takes more tokens on both tokenisers\n\n*The same memo in two scripts*\n\n| Memo (12 words each) | o200k_base | LFM3-1.7B tokeniser |\n| --- | --- | --- |\n| English | 17 | 17 |\n| Arabic | 21 | 20 |\n\nCounted with `labs/_tools/slide_examples.py` on a memo written for the slide.\n\n> **Two tokenisers, two counts.** Each model family has its own vocabulary, so a count belongs to a tokeniser, not to a text.","notes":"The second tokeniser is the one of the small open-weight model the course tests (LFM3-1.7B, 128,000-token vocabulary, per its model card). The first is a general byte-pair encoding from the tiktoken library. Both are examples of the tokeniser slot; swap in any other. Sources: the LFM3-1.7B model card on Hugging Face, read 25 November 2026.","minutes":null,"lo":["LO2"]},{"id":"why-arabic-splits","n":7,"title":"A vocabulary holds whole pieces of the text it was built from","kind":"content","session":1,"hash":"73e726f2","md":"#### [day1#why-arabic-splits] A vocabulary holds whole pieces of the text it was built from\n\n*Why the counts differ*\n\n- The vocabulary is learnt from a large text collection: frequent strings become single tokens.\n- Less Arabic in that collection means fewer whole Arabic words in the vocabulary.\n- Arabic attaches the article and some prepositions to the word: الموظفين is one word but often two tokens.\n\n- **The Arabic memo, split.** `ي` `ُن` `قل` ` اجتماع` ` الموظ` `فين` ` إلى` ` يوم` The first eight tokens on o200k_base.","notes":"Do not claim a fixed \"Arabic penalty\": it depends on the tokeniser and the text, which is exactly what lab 1.1 measures. Note the first word: a single diacritic (the damma on the first letter) already splits it.","minutes":null,"lo":["LO2"]},{"id":"diacritics-cost","n":8,"title":"Full diacritics nearly triple the memo's tokens","kind":"content","session":1,"hash":"9a6b2dca","md":"#### [day1#diacritics-cost] Full diacritics nearly triple the memo's tokens\n\n*Diacritics*\n\n- **21** plain Arabic memo\n- **59** the same memo, fully diacritised\n- **22** with Arabic-Indic digits\n\no200k_base; the LFM3 tokeniser gives 20, 52 and 21. From `labs/_tools/slide_examples.py`.\n\n> **Use them where they help a reader:** a name, a legal term, a word with two readings. Not on every line of a bulk notice.","notes":"Each diacritic is a separate character and most tokenisers give it a token of its own. The digits differ less: \"٢٠٢٧\" becomes three tokens, \"2027\" two. Ask: which of Tandub's notices would need diacritics at all?","minutes":null,"lo":["LO2"]},{"id":"tokens-are-the-bill","n":9,"title":"Tokens are both the bill and the budget","kind":"content","session":1,"hash":"e0464e80","md":"#### [day1#tokens-are-the-bill] Tokens are both the bill and the budget\n\n*Tokens as cost and context*\n\n1. **Tokens in** prompt, examples, history\n2. **Tokens out** the answer, and any reasoning\n3. **Price** per million tokens, in and out\n\n- **Cost.** 1,000 messages of 30 tokens are 30,000 tokens; at 40 tokens, 40,000. At an example price of SAR 1.00 per million: SAR 0.030 against SAR 0.040.\n- **Context.** The window is counted in tokens too: a text that tokenises longer leaves less room for examples and history.","notes":"The price is an example, not a vendor's: prices change monthly and are kept out of the slides. The ratio is what transfers: a third more tokens is a third more cost and a third less room. In lab 1.1 you write the same two lines for Tandub's real notice volume.","minutes":null,"lo":["LO2"]},{"id":"what-tandub-asks","n":10,"title":"Tandub's question: what does each language cost us?","kind":"content","session":1,"hash":"a8c819df","md":"#### [day1#what-tandub-asks] Tandub's question: what does each language cost us?\n\n*The case*\n\n- About **6,000 notices a month** in each language: deliveries, quotes, reminders, invoices.\n- Names, reference codes, dates and amounts in every notice.\n- Some staff write with full diacritics; some write Arabic-Indic digits.\n- The quality team wants numbers before any model drafts a notice.\n\n- **Your output.** A tokens-per-word table for two tokenisers, a cost line and a context line, and two claims for the behaviour sheet, each with its run id.","notes":"Remind the room of the firm's own rule, modelled on SDAIA's Generative AI Guidelines for Government (SDAIA-P116), which limit government use of these tools to data classified public: Tandub sends only synthetic or public text to a hosted model. That is why the case data is synthetic.","minutes":null,"lo":["LO2"]},{"id":"check-tokens","n":11,"title":"Which change cuts the token bill of a bulk notice most?","kind":"quiz","session":1,"hash":"82c66859","md":"#### [day1#check-tokens] Which change cuts the token bill of a bulk notice most?\n\n*Checkpoint*\n\n**Question:** A team sends 5,000 short Arabic reminders a week, written with full diacritics and Western digits. Which single change lowers their token count most?\n\n- A. Shorter words where a synonym exists\n- B. Dropping the diacritics from the bulk text\n- C. Switching to Arabic-Indic digits\n- D. Sending an English copy as well","notes":"Answer: B. If many pick A, return to the token chips: a short word can still be two tokens. If many pick C, show the digits stat again.","minutes":null,"lo":["LO2"]},{"id":"lab-1-1","n":12,"title":"Arabic and English token counts","kind":"lab","session":1,"hash":"393667b4","md":"#### [day1#lab-1-1] Arabic and English token counts\n\nLab 1.1 · 80 min\n\nA tokens-per-word table for 24 parallel notices across two tokenisers, with what it means for cost and context\n\n[D1_1_token_counts.ipynb](https://sdaiaacademy.github.io/fnd-aic-102/labs/D1_1_token_counts.ipynb)\n\n- [ ] Run the setup cell and load the 24 parallel notices (5 min)\n- [ ] Count the tokens of every notice with both tokenisers (15 min)\n- [ ] Build the tokens-per-word table by language and tokeniser (15 min)\n- [ ] Find the notices that cost most and say why: diacritics, digits, names (15 min)\n- [ ] Write the cost line and the context line for one month of notices (20 min)\n- [ ] Write two claims for the behaviour sheet and log the run (10 min)\n- [ ] ✱ Stretch: Add a third encoding and say whether the Arabic penalty shrinks","notes":"**AI-off:** no assistant for this lab. Walk the room during task 2 and ask each participant to print one Arabic notice token by token before counting. Typical problems: counting words with a regular expression that splits on punctuation (use `split()`), and dividing per notice instead of totals. Without network the lab reads the reference counts and says so.","minutes":null,"lo":[]},{"id":"debrief-1-1","n":13,"title":"On Tandub's notices, Arabic takes 18% to 28% more tokens","kind":"content","session":1,"hash":"e4c5198b","md":"#### [day1#debrief-1-1] On Tandub's notices, Arabic takes 18% to 28% more tokens\n\n*Lab 1.1 debrief*\n\n| 24 notices | o200k_base | LFM3 tokeniser |\n| --- | --- | --- |\n| Tokens per word, English | 2.09 | 2.18 |\n| Tokens per word, Arabic | 3.07 | 2.96 |\n| Arabic tokens / English tokens, whole notices | 1.28 | 1.18 |\n| Extra tokens: full diacritics (3 notices) | +128.0% | +104.5% |\n| Extra tokens: Arabic-Indic digits (4 notices) | +8.6% | +10.1% |\n| Notices that fit in 8,000 tokens, English / Arabic | 242 / 188 | 231 / 195 |","notes":"These are the solution run of lab 1.1 (real tokenisers, no model). Tokens per word overstates the gap because an Arabic notice has fewer words; the whole-notice ratio is what is billed. The three diacritised notices are part of the 24, so they lift the Arabic total. Ask two participants to read out the claims they logged, and check each one names its run id.","minutes":null,"lo":["LO2"]},{"id":"s2","n":14,"title":"One token at a time","kind":"section","session":2,"hash":"f7dd047a","md":"#### [day1#s2] One token at a time\n\n*Session 2*\n\n- Describe generation as repeated next-token prediction over a probability table\n- Predict how temperature changes the share of each next token\n- Check a prediction against logged samples drawn with a fixed seed","notes":"","minutes":null,"lo":["LO1"]},{"id":"generation-loop","n":15,"title":"Generation is one prediction, repeated","kind":"content","session":2,"hash":"e9d2e4d6","md":"#### [day1#generation-loop] Generation is one prediction, repeated\n\n*How text comes out*\n\n1. **1 · Read** the tokens so far\n2. **2 · Score** every token of the vocabulary\n3. **3 · Pick** one token from those scores\n4. **4 · Append** and go back to 1\n\n> **Takeaway.** A paragraph is hundreds of these steps; nothing in the loop checks a fact.","notes":"Press once per step. The loop stops at an end token or a length limit. Ask: where in this loop could the model \"look up\" anything? Nowhere: only text already in the context, which is why retrieval and tools (Day 2) put text there.","minutes":null,"lo":["LO1"]},{"id":"attention-outline","n":16,"title":"Attention lets each position weigh every earlier token","kind":"content","session":2,"hash":"90511cf8","md":"#### [day1#attention-outline] Attention lets each position weigh every earlier token\n\n*Transformers and attention, in outline*\n\n- Each token becomes a vector (an embedding).\n- Attention layers let each position mix in the tokens it finds relevant, earlier ones only.\n- After many layers, the last position's vector is turned into one score per vocabulary token.\n- Not every model is all attention: the small model tested here mixes attention with convolution layers.\n\n- **The model under test.** 24 layers: 13 gated short convolutions, 5 sliding-window attention, 6 global attention; 1.73 billion parameters.","notes":"Keep this at outline level: the specialist courses build one. The card numbers come from the LFM3-1.7B model card (read 25 November 2026). Sliding-window attention looks at a recent stretch only; global attention at the whole context. That design choice is one reason to test recall rather than assume it.","minutes":null,"lo":["LO1"]},{"id":"a-table-per-step","n":17,"title":"Each step ends in a probability table over the next token","kind":"content","session":2,"hash":"164b1f4f","md":"#### [day1#a-table-per-step] Each step ends in a probability table over the next token\n\n*The output of one step*\n\nA made-up table for \"The meeting was moved to\":\n\n| Item | Value |\n| --- | --- |\n| \" Sunday\" | 0.40 |\n| \" next\" | 0.25 |\n| \" the\" | 0.20 |\n| \" room\" | 0.10 |\n| \" noon\" | 0.05 |\n\nAn endpoint can return this as logprobs: the natural logarithm of each probability.","notes":"The table is invented for the slide; the lab uses three other tables. A real vocabulary has about 100,000 or more entries; the endpoint returns the top few on request (top_logprobs, up to 20 on the endpoint used here, per its parameter documentation). Note the leading space: \" Sunday\" and \"Sunday\" are different tokens.","minutes":null,"lo":["LO1"]},{"id":"temperature-reshapes","n":18,"title":"Temperature sharpens or flattens the table before the pick","kind":"content","session":2,"hash":"3afbb740","md":"#### [day1#temperature-reshapes] Temperature sharpens or flattens the table before the pick\n\n*Temperature*\n\n| Token | T = 0 | T = 0.7 | T = 1.5 |\n| --- | --- | --- | --- |\n| \" Sunday\" | 1.00 | 0.48 | 0.33 |\n| \" next\" | 0 | 0.25 | 0.24 |\n| \" the\" | 0 | 0.18 | 0.21 |\n| \" room\" | 0 | 0.07 | 0.13 |\n| \" noon\" | 0 | 0.02 | 0.08 |\n\nEach logprob divided by T, then renormalised; T = 0 always takes the top token. Computed by `labs/_tools/slide_examples.py`.","notes":"Walk one cell: at T = 0.7 the gap between \" Sunday\" and \" next\" widens, from 0.40 against 0.25 to 0.48 against 0.25. At 1.5 the rare tokens gain. In the lab you do one of these by hand on paper first: AI-off.","minutes":null,"lo":["LO1"]},{"id":"top-p","n":19,"title":"Top-p keeps the smallest set that covers a share of the probability","kind":"content","session":2,"hash":"d46ec866","md":"#### [day1#top-p] Top-p keeps the smallest set that covers a share of the probability\n\n*Top-p*\n\n- Sort the tokens, add their probabilities until the sum reaches p.\n- Drop the rest, renormalise, then sample.\n- On the slide table with p = 0.9: 0.40 + 0.25 + 0.20 = 0.85, so \" room\" joins too; \" noon\" is dropped.\n\n- **Why it matters.** A high temperature with no top-p lets very unlikely tokens through: in a notice, a wrong date or a stray word.","notes":"Temperature changes the shape; top-p cuts the tail. Many endpoints apply both. The stretch item of lab 1.2 asks for top-p 0.9 on the three lab tables.","minutes":null,"lo":["LO1"]},{"id":"seed-not-truth","n":20,"title":"A seed repeats the draws, not the truth","kind":"content","session":2,"hash":"0f6493e6","md":"#### [day1#seed-not-truth] A seed repeats the draws, not the truth\n\n*Seeds and repeatability*\n\n- **A seed fixes.** The random numbers the sampler uses: same table, same seed, same tokens.\n- **A seed does not fix.** The model version, the endpoint's own settings or the hardware: change any of them and the table changes.\n\n> **Fluent is not verified.** SDAIA's Generative AI Guidelines for Public (SDAIA-P115, section 5.3) put the duty to verify generated content on the user.","notes":"A behaviour-sheet claim about variability should state the temperature, the seed and the date of the run. Source for the guideline: SDAIA-P115, version 1, May 2025, section 5.3 \"Misinformation and hallucination\" («المعلومات الخاطئة و\"الهلوسة\"»), read in English and Arabic on 25 November 2026.","minutes":null,"lo":["LO1"]},{"id":"check-sampling","n":21,"title":"What does temperature 0 guarantee?","kind":"quiz","session":2,"hash":"b5140967","md":"#### [day1#check-sampling] What does temperature 0 guarantee?\n\n*Checkpoint*\n\n**Question:** A colleague sets temperature 0 for every client notice \"so the model cannot make mistakes\". What does the setting actually give her?\n\n- A. Answers checked against the source\n- B. The same notice on every endpoint\n- C. Shorter notices with fewer tokens\n- D. The top token at each step, from this model","notes":"Answer: D. Many rooms pick A: go back to the generation loop and ask where a check happens.","minutes":null,"lo":["LO1"]},{"id":"lab-1-2","n":22,"title":"Sampling at three temperatures","kind":"lab","session":2,"hash":"95f6d3cd","md":"#### [day1#lab-1-2] Sampling at three temperatures\n\nLab 1.2 · 85 min\n\nPredictions for three probability tables at three temperatures, checked against 20 logged samples per setting\n\n[D1_2_sampling.ipynb](https://sdaiaacademy.github.io/fnd-aic-102/labs/D1_2_sampling.ipynb)\n\n- [ ] Load the three probability tables and read the top tokens (10 min)\n- [ ] Apply a temperature by hand to one table (15 min)\n- [ ] Predict the share of each token at temperatures 0, 0.7 and 1.5 (15 min)\n- [ ] Draw 20 samples per setting with a fixed seed and compare (20 min)\n- [ ] Check your predictions against the 20 logged samples per setting (15 min)\n- [ ] Write the explanation of generation and log the run (10 min)\n- [ ] ✱ Stretch: Add top-p 0.9 and say which tokens it removes from each table","notes":"**AI-off.** Insist on the paper calculation of task 2 before any code. The three lab tables are course-made and the 20 logged samples per setting were drawn from them by a script: the lab tests predictions against sampling, and the notebook says so. Participants with a key get one live first-token table from the model in task 5; it will not match the course table, which is a finding for the sheet, not an error.","minutes":null,"lo":[]},{"id":"debrief-1-2","n":23,"title":"Twenty draws land near the prediction, and T = 0 lands on it","kind":"content","session":2,"hash":"2c5b6084","md":"#### [day1#debrief-1-2] Twenty draws land near the prediction, and T = 0 lands on it\n\n*Lab 1.2 debrief*\n\n- At T = 0 the gap between predicted and logged share of the top token was 0 in all three tables.\n- At T = 0.7 the largest gaps were 0.20: twenty draws are few.\n- Mean gap over the nine settings: 0.072.\n\n> **What this tested.** Your arithmetic against sampling from course-made tables. It says nothing yet about a model: that needs your live runs.","notes":"Numbers from the solution run of lab 1.2 on the supplied logged samples (source \"stand-in\", drawn by `labs/_tools/make_runs.py` from the course-made tables). Ask: how many draws would make a gap of 0.20 unlikely? A few hundred; the free tier allows 50 requests a day, which is why the sheet states the number of runs behind each claim.","minutes":null,"lo":["LO1"]},{"id":"s3","n":24,"title":"How models are made","kind":"section","session":3,"hash":"66821af8","md":"#### [day1#s3] How models are made\n\n*Session 3*\n\n- Place pretraining, post-training and reasoning effort on one lifecycle diagram\n- Read a model card for what it states and what it leaves out\n- Explain what a knowledge cut-off limits and how fresh context works around it","notes":"","minutes":null,"lo":["LO3"]},{"id":"three-stages","n":25,"title":"Two training stages make the model; effort is spent when it answers","kind":"content","session":3,"hash":"a4d16d85","md":"#### [day1#three-stages] Two training stages make the model; effort is spent when it answers\n\n*From text to assistant*\n\n1. **Pretraining** predict the next token over a huge text collection\n2. **Post-training** examples and rewards that shape an assistant\n3. **Answer time** reasoning tokens before the reply, if enabled\n\n> **Takeaway.** Knowledge comes mostly from pretraining; manner, format and tool use mostly from post-training.","notes":"This is the skeleton of the lifecycle diagram participants label at the end of the session (LO3 evidence). Keep FND-AIC-101 in mind: pretraining is still \"minimise a loss on examples\", at a vast scale and with the next token as the label.","minutes":null,"lo":["LO3"]},{"id":"pretraining","n":26,"title":"Pretraining reads trillions of tokens to predict the next one","kind":"content","session":3,"hash":"d5daf7cc","md":"#### [day1#pretraining] Pretraining reads trillions of tokens to predict the next one\n\n*Pretraining*\n\n- The label of every position is simply the token that follows it.\n- What the collection holds, the model can echo; what it lacks, the model guesses.\n- The collection stops at a date: the **knowledge cut-off**.\n\n- **The model under test, per its card.** 22 trillion tokens in two stages; the last 3.5 trillion are curated data with more agent traces and tool calls, and extend the context to 256K tokens.","notes":"Source: LFM3-1.7B model card, \"Training\" section, read 25 November 2026. The card does not list the languages' shares of the collection, so it cannot explain the Arabic token counts of lab 1.1; say so if asked.","minutes":null,"lo":["LO3"]},{"id":"post-training","n":27,"title":"Post-training teaches the manner of an assistant","kind":"content","session":3,"hash":"174a0cdb","md":"#### [day1#post-training] Post-training teaches the manner of an assistant\n\n*Post-training*\n\n| Stage on the card | What it shapes |\n| --- | --- |\n| Supervised fine-tuning, 1.75 trillion tokens | Chat, reasoning, tool-call formats |\n| Reinforcement learning with a length penalty | Concise answers on checkable tasks |\n| On-policy distillation from six specialist teachers | One model with the teachers' skills |\n| Agentic reinforcement learning | Behaviour inside agent harnesses |\n\n> **A side effect to test:** rewards for pleasing answers can teach agreement with the user. Session 2.3 calls it sycophancy.","notes":"Stages from the LFM3-1.7B model card. The sycophancy link is a general one, not a claim about this model: whether it shows up here is something a participant can test and put on the sheet.","minutes":null,"lo":["LO3"]},{"id":"reasoning-effort","n":28,"title":"Reasoning effort buys thinking tokens at answer time","kind":"content","session":3,"hash":"53e36997","md":"#### [day1#reasoning-effort] Reasoning effort buys thinking tokens at answer time\n\n*Reasoning effort and test-time compute*\n\n- A reasoning model writes tokens before its answer: more tokens, more chances to correct itself.\n- The endpoint used here takes an effort level, from none to high and above.\n- Reasoning tokens are billed as output tokens, whether or not you see them.\n\n- **The open question.** On which tasks does extra effort change the answer, and what does each right answer then cost? Lab 2.2 measures it.","notes":"Sources: OpenRouter documentation on reasoning tokens (effort levels, billing as output) and on request parameters, read 25 November 2026. The model card says reasoning is enabled by default and that turning it off \"can be inconsistent\". Whether this endpoint honours each effort level for this model was not verified when the course was built; the lab logs the reasoning tokens so you can see it.","minutes":null,"lo":["LO3"]},{"id":"knowledge-cutoff","n":29,"title":"After the cut-off the model has no facts, only guesses","kind":"content","session":3,"hash":"6dde1ed6","md":"#### [day1#knowledge-cutoff] After the cut-off the model has no facts, only guesses\n\n*Knowledge cut-off*\n\n- **What a cut-off limits.** Anything that happened or changed after the collection was frozen: a new rate card, a renamed unit, this year's edition of a style guide.\n- **What works around it.** Putting the current document in the context (retrieval, Day 2), and asking the model to answer from it only.\n\n> **Finding.** The card of the model under test states no knowledge cut-off date. Asking the model for its own cut-off is not evidence either.","notes":"Checked on the LFM3-1.7B model card on 25 November 2026: no cut-off date is stated. A sheet claim can say exactly that. Tandub's own example: its 2026 rate card was superseded on 1 January 2027; a model trained before then can only know the old one.","minutes":null,"lo":["LO3"]},{"id":"read-the-card","n":30,"title":"Read a model card for what it states and what it leaves out","kind":"content","session":3,"hash":"2cfb1e67","md":"#### [day1#read-the-card] Read a model card for what it states and what it leaves out\n\n*The model card as evidence*\n\n| The card states | The card leaves out |\n| --- | --- |\n| Parameters, layers, context length, vocabulary size | The knowledge cut-off date |\n| Training stages and token counts | Each language's share of the text collection |\n| Supported languages, Arabic among them | Measured Arabic quality on your kind of text |\n| A licence, and where it is not recommended | Behaviour on your own tasks |\n\nLFM3-1.7B model card on Hugging Face, read 25 November 2026.","notes":"The right-hand column is what the behaviour sheet fills with logged runs. The card says the model is not recommended for complex multi-step reasoning because of its size: a claim participants can test in lab 2.2.","minutes":null,"lo":["LO3"]},{"id":"label-the-lifecycle","n":31,"title":"Label the lifecycle of the model under test","kind":"content","session":3,"hash":"7c5da439","md":"#### [day1#label-the-lifecycle] Label the lifecycle of the model under test\n\n*Activity, 10 minutes*\n\n1. **Stage 1** name, data, what it gives\n2. **Stage 2** name, methods, what it gives\n3. **At answer time** setting, cost, what it may buy\n\n- Mark on it where the knowledge cut-off falls, and what the card says about it.\n- Mark where your Day 2 effort runs will go, and where retrieval adds fresh text.","notes":"Pairs, on paper or in the notebook's markdown. This diagram is the LO3 evidence and goes into the behaviour sheet repository. A good diagram says \"cut-off: not stated on the card\" rather than inventing a date. After ten minutes, ask two pairs to show theirs.","minutes":null,"lo":["LO3"]},{"id":"check-lifecycle","n":32,"title":"Where does a new fact come from?","kind":"quiz","session":3,"hash":"ae205800","md":"#### [day1#check-lifecycle] Where does a new fact come from?\n\n*Checkpoint*\n\n**Question:** Tandub issued a new style guide last month. A model released a year ago is asked which edition is in force. What would let it answer correctly?\n\n- A. The new guide placed in the prompt, with an instruction to answer from it\n- B. A higher reasoning-effort level for the question\n- C. A temperature of 0 so that it answers carefully\n- D. Asking the model first for its cut-off date","notes":"Answer: A. This sets up Day 2: retrieval as fresh context.","minutes":null,"lo":["LO3"]},{"id":"s4","n":33,"title":"Context windows and recall","kind":"section","session":4,"hash":"373685da","md":"#### [day1#s4] Context windows and recall\n\n*Session 4*\n\n- Explain a context window as a token budget shared by input and output\n- Design a recall test with one fact at five positions and three lengths\n- Read a recall table without claiming more than the runs show","notes":"","minutes":null,"lo":["LO3","LO5"]},{"id":"window-budget","n":34,"title":"A context window is one token budget for input and output","kind":"content","session":4,"hash":"60be0801","md":"#### [day1#window-budget] A context window is one token budget for input and output\n\n*The context window*\n\n- Instructions, documents, history and the answer share it.\n- Past the limit, text is cut or the request is refused.\n- The model under test lists 256K tokens, input and output together.\n\n> **In the window is not the same as used.** A fact can sit inside the budget and still be missed or confused with a similar one.","notes":"256K from the model card (\"input + output\"). The endpoint's listing also caps output tokens per request. Tie back to lab 1.1: Arabic text fills the same window faster.","minutes":null,"lo":["LO3"]},{"id":"recall-test-design","n":35,"title":"One fact, five positions, three lengths, one near-twin","kind":"content","session":4,"hash":"ceeb2f4a","md":"#### [day1#recall-test-design] One fact, five positions, three lengths, one near-twin\n\n*Designing a recall test*\n\n- **Positions.** 0, 0.25, 0.5, 0.75, 1: from the first line to the last.\n- **Lengths.** Short, medium and long stretches of the same archive.\n- **A near-twin.** A similar note with a code one character away, so a lucky guess is visible.\n\n> **Score by code:** right, near-twin or missed. Never by reading the answer and deciding it \"looks right\".","notes":"Fifteen prompts in all. Free tiers allow about 20 requests a minute and 50 a day without credits (OpenRouter limits page, read 25 November 2026), so the lab sends five live prompts and reads the other ten from the logged runs.","minutes":null,"lo":["LO3","LO5"]},{"id":"one-cell-one-run","n":36,"title":"One run per cell is an anecdote, not a rate","kind":"content","session":4,"hash":"8f38a669","md":"#### [day1#one-cell-one-run] One run per cell is an anecdote, not a rate\n\n*Reading the result*\n\n- A cell can flip on a second run with another seed.\n- Say what produced each cell: a live call, on which model and day, or a supplied log.\n- Write the claim at the size of the evidence: \"missed at position 0.5 of the long haystack in one run\".\n\n> **Lost context** is a failure mode of Session 2.3: the fact was given, and the answer ignores it.","notes":"This is the habit the whole sheet depends on: claims sized to their runs. Ask: what would you need to say \"the model loses facts in the middle\"? Several runs per cell, and the same pattern across lengths.","minutes":null,"lo":["LO3","LO5"]},{"id":"check-recall","n":37,"title":"What does a 256K window tell you about recall?","kind":"quiz","session":4,"hash":"d8bb04dc","md":"#### [day1#check-recall] What does a 256K window tell you about recall?\n\n*Checkpoint*\n\n**Question:** The quality lead says: \"The window is 256K tokens and our archive extract is 11,000, so the model will find any line in it.\" What is the best reply?\n\n- A. We need a model with a larger window first\n- B. It is fine once diacritics are removed\n- C. Fitting is not finding: test the line at several positions\n- D. Set the temperature to 0 and it will find it","notes":"Answer: C. Spread check across the deck: B, D, A, C.","minutes":null,"lo":["LO3"]},{"id":"lab-1-3","n":38,"title":"Long-context recall at five positions","kind":"lab","session":4,"hash":"6d80aa77","md":"#### [day1#lab-1-3] Long-context recall at five positions\n\nLab 1.3 · 80 min\n\nA recall table for one archive fact placed at five positions in haystacks of three lengths\n\n[D1_3_recall.ipynb](https://sdaiaacademy.github.io/fnd-aic-102/labs/D1_3_recall.ipynb)\n\n- [ ] Check the endpoint and key, or switch to the logged runs (10 min)\n- [ ] Build haystacks of three lengths from the archive (15 min)\n- [ ] Place the fact at five positions and send each prompt (20 min)\n- [ ] Score the answers by code and build the recall table (20 min)\n- [ ] Write what the table shows and what it does not, and log the run (15 min)\n- [ ] ✱ Stretch: Place two facts at once and test whether the second one is recalled","notes":"**AI-tutor for code.** Task 1 checks the key; without one the lab reads all fifteen logged answers. The logged answers are a stand-in chosen by the course author so that the scoring meets a right answer, a near-twin and a miss: they say nothing about any model, and the notebook prints that notice. With a key, five prompts of one length go live: 429 means wait a minute.","minutes":null,"lo":[]},{"id":"debrief-1-3","n":39,"title":"Your table is only as good as the source of each cell","kind":"content","session":4,"hash":"75096c12","md":"#### [day1#debrief-1-3] Your table is only as good as the source of each cell\n\n*Lab 1.3 debrief*\n\n- The supplied logs give 11 right of 15, two near-twins and two misses: placed by the course author to exercise the scorer.\n- Your live cells, if any, are the only ones about a model.\n- Compare your live row with the logged row: same pattern, or not?\n\n- **For the sheet.** One recall claim, sized to the live runs behind it, with run ids, model and date.","notes":"Do not present the stand-in pattern as a finding about long contexts. If participants with keys got live rows, collect two or three on the board and compare: that is real evidence, small as it is.","minutes":null,"lo":["LO3","LO5"]},{"id":"wrap-up","n":40,"title":"Three things to keep","kind":"content","session":4,"hash":"c8705e50","md":"#### [day1#wrap-up] Three things to keep\n\n*Day 1 wrap-up*\n\n- **Tokens are the unit.** Of cost and of context; the same text costs differently in Arabic and English, and per tokeniser.\n- **One token at a time.** A table at each step, reshaped by temperature; T = 0 is repeatable, not correct.\n- **Made in stages.** Pretraining gives knowledge up to a cut-off; post-training gives manner; the window holds what is fresh.","notes":"Ask each participant to check that labs/runs/ holds runs 1.1, 1.2 and 1.3: they are the start of the behaviour sheet.","minutes":null,"lo":[]},{"id":"next","n":41,"title":"Bring a working key and your three runs","kind":"content","session":4,"hash":"28882337","md":"#### [day1#next] Bring a working key and your three runs\n\n*Before Day 2*\n\n- A key for the endpoint in `labs/.env` or a Colab secret, checked with the setup notebook.\n- Your `labs/runs/` folder from today.\n- Your lifecycle diagram: tomorrow's effort runs go on it.","notes":"Day 2 has the tool-calling loop, the effort lab, the failure modes and the scenario check at the end of the day (AI-off, devices away).","minutes":null,"lo":[]}],"activities":[{"id":"check-tokens-q1","slide":"check-tokens","type":"single","prompt":"A team sends 5,000 short Arabic reminders a week, written with full diacritics and Western digits. Which single change lowers their token count most?","options":[{"key":"A","text":"Shorter words where a synonym exists"},{"key":"B","text":"Dropping the diacritics from the bulk text"},{"key":"C","text":"Switching to Arabic-Indic digits"},{"key":"D","text":"Sending an English copy as well"}],"correct":[1],"explanation":"Each diacritic tends to be its own token: on the memo they took the count from 21 to 59.","misconceptions":["Counts words, not tokens: fewer words can still split into as many tokens","","Assumes Arabic-Indic digits are cheaper; on both tokenisers they cost slightly more","Moves the cost to the English notice instead of removing it; the Arabic one is still sent"],"lo":["LO2"]},{"id":"check-sampling-q1","slide":"check-sampling","type":"single","prompt":"A colleague sets temperature 0 for every client notice \"so the model cannot make mistakes\". What does the setting actually give her?","options":[{"key":"A","text":"Answers checked against the source"},{"key":"B","text":"The same notice on every endpoint"},{"key":"C","text":"Shorter notices with fewer tokens"},{"key":"D","text":"The top token at each step, from this model"}],"correct":[3],"explanation":"T = 0 removes the randomness of the pick. The table, and any error in it, stay as they were.","misconceptions":["Confuses the most likely continuation with a checked one: the top token can be wrong","Assumes the table is fixed everywhere: another model version or endpoint changes it","Mixes up sampling and length: the length limit is a separate setting",""],"lo":["LO1"]},{"id":"check-lifecycle-q1","slide":"check-lifecycle","type":"single","prompt":"Tandub issued a new style guide last month. A model released a year ago is asked which edition is in force. What would let it answer correctly?","options":[{"key":"A","text":"The new guide placed in the prompt, with an instruction to answer from it"},{"key":"B","text":"A higher reasoning-effort level for the question"},{"key":"C","text":"A temperature of 0 so that it answers carefully"},{"key":"D","text":"Asking the model first for its cut-off date"}],"correct":[0],"explanation":"Facts after the cut-off reach the model only as text in its context.","misconceptions":["","Treats effort as a source of facts: more thinking over the same knowledge cannot reach a newer document","Treats sampling as knowledge: a lower temperature picks the likeliest old answer more reliably","Assumes the model knows its own cut-off; its answer about itself is one more generated text"],"lo":["LO3"]},{"id":"check-recall-q1","slide":"check-recall","type":"single","prompt":"The quality lead says: \"The window is 256K tokens and our archive extract is 11,000, so the model will find any line in it.\" What is the best reply?","options":[{"key":"A","text":"We need a model with a larger window first"},{"key":"B","text":"It is fine once diacritics are removed"},{"key":"C","text":"Fitting is not finding: test the line at several positions"},{"key":"D","text":"Set the temperature to 0 and it will find it"}],"correct":[2],"explanation":"The window limits what can be read in; recall at each position has to be measured.","misconceptions":["Treats the window as the problem: the extract fits, so a bigger window changes nothing","Confuses tokens with recall: a shorter text can help, but it is no proof the line is used","","Treats sampling as the cause of a miss: at T = 0 a missed fact is missed every time"],"lo":["LO3"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day1.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone · Behaviour sheet review · How Language Models Work</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="capstone.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="How Language Models Work" data-track="foundations" data-day="Capstone">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · How Language Models Work</div>
+  <h1>Behaviour sheet review</h1>
+  <p class="lead mt">Capstone: Each participant presents the sheet in four minutes, then re-runs one experiment and answers questions in four</p>
+  <div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>2 teaching days + capstone day</span><span>4 min talk and demo · 4 min Q&amp;A</span><span>FND-AIC-102</span></div>
+  <aside class="notes"><p>The follow-up call, about two weeks after the workshop: groups of six, 60 minutes. Before the call, check that each participant's public repository link opens and holds the sheet and the runs it cites, and pick for each one the experiment you will ask them to re-run.</p></aside>
+</section>
+
+<section class="slide" data-label="Agenda" id="agenda" data-n="2">
+  <div class="kicker">The follow-up call</div>
+  <h2>Sixty minutes for six behaviour sheets</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Opening</b><small>The format, the rubric, the running order</small></div></div>
+    <div class="item"><div><b>Six reviews</b><small>Each: the sheet, then a live re-run and questions</small></div></div>
+    <div class="item"><div><b>Close</b><small>What the group's sheets found together</small></div></div>
+  </div>
+  <aside class="notes"><p>Minute plan: opening 3; six participants × (talk 4, re-run and questions 4, changeover 1) = 54; close 3. Total 60, the capstone hour of the course. Keep to the timers: the re-run is the authenticity evidence.</p></aside>
+</section>
+
+<section class="slide" data-label="The task" id="the-task" data-lo="LO1 LO2 LO3 LO4 LO5" data-n="3">
+  <div class="kicker">What was asked</div>
+  <h2>A one-page behaviour sheet for a chosen model</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Every claim linked to a logged run of your own, by run id.</li>
+      <li>Tokens, sampling, recall, tools and effort, each with at least one claim.</li>
+      <li>The risks seen in runs, each with a check that catches it.</li>
+      <li>What the sheet does not show.</li>
+    </ul>
+    <div class="card c-teal"><h4>Submitted</h4><p class="small mb0">A public GitHub repository link: the sheet, the runs it cites, the notebooks that wrote them.</p></div>
+  </div>
+  <aside class="notes"><p>AI-full for the sheet: an assistant may have helped write it, but the runs must be the participant's own. A claim that cites a supplied stand-in run (source "stand-in") is not evidence about any model: it scores under the first criterion as uncited.</p></aside>
+</section>
+
+<section class="slide" data-label="Rubric" id="rubric" data-lo="LO1 LO2 LO3 LO4 LO5" data-n="4">
+  <div class="kicker">How the sheet is scored</div>
+  <h2>Five criteria, 100 points</h2>
+  <div class="bars">
+    <div class="row"><span>Every claim cites a logged run of your own</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25</span></div>
+    <div class="row"><span>Claims match what the runs show, unflattering results included</span><div class="bar c-cyan" style="--w:100%"></div><span class="val">25</span></div>
+    <div class="row"><span>Coverage of the five experiments</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20</span></div>
+    <div class="row"><span>A check named for each risk the sheet reports</span><div class="bar c-amber" style="--w:60%"></div><span class="val">15</span></div>
+    <div class="row"><span>The re-run in the call reproduces a result and is explained</span><div class="bar c-coral" style="--w:60%"></div><span class="val">15</span></div>
+  </div>
+  <div class="callout tip small mt"><b>Weights in the course:</b> scenario check 30%, lab notebooks 30%, behaviour sheet 40%. Pass: 60% overall and at least 50% on the scenario check.</div>
+  <aside class="notes"><p>Each criterion scores something the others do not: citation (is there a run?), fidelity (does the claim say what the run says?), coverage, checks, and the live re-run. A claim larger than its evidence loses under the second criterion only.</p></aside>
+</section>
+
+<section class="slide" data-label="Format" id="review-format" data-n="5">
+  <div class="kicker">Each review</div>
+  <h2>Four minutes on the sheet, four on a live re-run</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>4 min · the sheet</h4><p class="small mb0">The model, the three claims you trust most, the risk you would warn Tandub about.</p></div>
+    <div class="card c-cyan"><h4>4 min · the re-run</h4><p class="small mb0">The reviewer picks one experiment from your sheet; run it live and explain the result.</p></div>
+    <div class="card c-coral"><h4>1 min · changeover</h4><p class="small mb0">The next participant shares their screen.</p></div>
+  </div>
+  <aside class="notes"><p>The reviewer, not the participant, chooses the experiment: that is the separation between who claims and who checks. A re-run that gives a different number is not a failure if the participant explains why (sampling, a new model version, one run per cell).</p></aside>
+</section>
+
+<section class="slide order" data-label="Running order" id="running-order" data-n="6">
+  <div class="kicker">Running order</div>
+  <h2>Who presents when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Repository</th><th>Experiment to re-run</th></tr>
+    <tr><td>1</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td><td><input placeholder="Lab"></td></tr>
+    <tr><td>2</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td><td><input placeholder="Lab"></td></tr>
+    <tr><td>3</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td><td><input placeholder="Lab"></td></tr>
+    <tr><td>4</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td><td><input placeholder="Lab"></td></tr>
+    <tr><td>5</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td><td><input placeholder="Lab"></td></tr>
+    <tr><td>6</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td><td><input placeholder="Lab"></td></tr>
+  </table>
+  <aside class="notes"><p>Fill this before the call. Nine minutes per slot: four, four and one.</p></aside>
+</section>
+
+<section class="slide dark presenting" data-label="Now presenting" id="now-presenting" data-n="7">
+  <div class="kicker center">Now presenting</div>
+  <div class="center"><input placeholder="Name and repository"></div>
+  <div class="timers mt">
+    <div><h3>The sheet</h3><div class="timer" data-minutes="4"></div></div>
+    <div><h3>Re-run and questions</h3><div class="timer" data-minutes="4"></div></div>
+  </div>
+  <aside class="notes"><p>Press T to start the first timer. Questions to ask during the re-run: which setting did you fix, and why? What would make this claim stronger? Which check would catch the risk you named?</p></aside>
+</section>
+
+<section class="slide" data-label="Peer feedback" id="peer-feedback" data-n="8">
+  <div class="kicker">While others present</div>
+  <h2>Write one line for each presenter</h2>
+  <ul class="bullets">
+    <li>The claim you found best backed, and why.</li>
+    <li>One claim that is larger than its runs.</li>
+    <li>A check you will copy into your own sheet.</li>
+  </ul>
+  <aside class="notes"><p>Collect the lines in the call's chat; they are feedback, not scores. The rubric score is the reviewer's.</p></aside>
+</section>
+
+<section class="slide" data-label="Review" id="review" data-n="9">
+  <div class="kicker">After the reviews</div>
+  <h2>What six sheets found together</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Tokens</h4><p class="small mb0">Did every sheet find the same Arabic ratio, on which tokenisers?</p></div>
+    <div class="card c-cyan"><h4>Effort</h4><p class="small mb0">Did the effort setting change reasoning tokens on every model chosen?</p></div>
+    <div class="card c-coral"><h4>Failures</h4><p class="small mb0">Which failure mode showed up most in live runs, and which check caught it?</p></div>
+  </div>
+  <aside class="notes"><p>Three minutes. Only live runs count here: compare across sheets, which is the first time the group has more than one run per cell.</p></aside>
+</section>
+
+<section class="slide" data-label="What next" id="what-next" data-n="10">
+  <div class="kicker">What next</div>
+  <h2>Keep the sheet current, and take it further</h2>
+  <ul class="bullets">
+    <li><b>Re-date the sheet</b> when the model or the endpoint changes: names, limits and prices move monthly.</li>
+    <li><b>Building on models:</b> DEV-LLM-201 Building Applications on Language Models takes the tool loop and the checks further.</li>
+    <li><b>Reading claims:</b> FND-AIC-103 Reading AI Evidence: Benchmarks, Claims and Statistics weighs published results the way this sheet weighs runs.</li>
+  </ul>
+  <aside class="notes"><p>Certificate: completion with assessed work. Record the scenario check, the lab notebooks and the sheet score with the programme office after the call.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:08Z","version":"2027.1.0","commit":"c61cd70"},"course":{"id":"fnd-aic-102","code":"FND-AIC-102","title":"How Language Models Work","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-aic-102/","repo":"SDAIAAcademy/fnd-aic-102","home":"../index.html"},"deck":{"id":"capstone","kind":"capstone","day":3,"label":"Capstone","title":"Behaviour sheet review","prev":"day2.html","next":null,"md":"capstone.md","alt":{}},"sessions":[],"slides":[{"id":"title","n":1,"title":"Behaviour sheet review","kind":"title","session":0,"hash":"6e80e716","md":"#### [capstone#title] Behaviour sheet review\n\n*SDAIA Academy · How Language Models Work*\n\nCapstone: Each participant presents the sheet in four minutes, then re-runs one experiment and answers questions in four\n\nData & AI Foundations Track · 2 teaching days + capstone day · 4 min talk and demo · 4 min Q&A · FND-AIC-102","notes":"The follow-up call, about two weeks after the workshop: groups of six, 60 minutes. Before the call, check that each participant's public repository link opens and holds the sheet and the runs it cites, and pick for each one the experiment you will ask them to re-run.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"Sixty minutes for six behaviour sheets","kind":"content","session":0,"hash":"1b22549c","md":"#### [capstone#agenda] Sixty minutes for six behaviour sheets\n\n*The follow-up call*\n\n- **Opening**: The format, the rubric, the running order\n- **Six reviews**: Each: the sheet, then a live re-run and questions\n- **Close**: What the group's sheets found together","notes":"Minute plan: opening 3; six participants × (talk 4, re-run and questions 4, changeover 1) = 54; close 3. Total 60, the capstone hour of the course. Keep to the timers: the re-run is the authenticity evidence.","minutes":null,"lo":[]},{"id":"the-task","n":3,"title":"A one-page behaviour sheet for a chosen model","kind":"content","session":0,"hash":"5c17ca0d","md":"#### [capstone#the-task] A one-page behaviour sheet for a chosen model\n\n*What was asked*\n\n- Every claim linked to a logged run of your own, by run id.\n- Tokens, sampling, recall, tools and effort, each with at least one claim.\n- The risks seen in runs, each with a check that catches it.\n- What the sheet does not show.\n\n- **Submitted.** A public GitHub repository link: the sheet, the runs it cites, the notebooks that wrote them.","notes":"AI-full for the sheet: an assistant may have helped write it, but the runs must be the participant's own. A claim that cites a supplied stand-in run (source \"stand-in\") is not evidence about any model: it scores under the first criterion as uncited.","minutes":null,"lo":["LO1","LO2","LO3","LO4","LO5"]},{"id":"rubric","n":4,"title":"Five criteria, 100 points","kind":"content","session":0,"hash":"94adeae1","md":"#### [capstone#rubric] Five criteria, 100 points\n\n*How the sheet is scored*\n\n| Item | Value |\n| --- | --- |\n| Every claim cites a logged run of your own | 25 |\n| Claims match what the runs show, unflattering results included | 25 |\n| Coverage of the five experiments | 20 |\n| A check named for each risk the sheet reports | 15 |\n| The re-run in the call reproduces a result and is explained | 15 |\n\n> **Weights in the course:** scenario check 30%, lab notebooks 30%, behaviour sheet 40%. Pass: 60% overall and at least 50% on the scenario check.","notes":"Each criterion scores something the others do not: citation (is there a run?), fidelity (does the claim say what the run says?), coverage, checks, and the live re-run. A claim larger than its evidence loses under the second criterion only.","minutes":null,"lo":["LO1","LO2","LO3","LO4","LO5"]},{"id":"review-format","n":5,"title":"Four minutes on the sheet, four on a live re-run","kind":"content","session":0,"hash":"4870213f","md":"#### [capstone#review-format] Four minutes on the sheet, four on a live re-run\n\n*Each review*\n\n- **4 min · the sheet.** The model, the three claims you trust most, the risk you would warn Tandub about.\n- **4 min · the re-run.** The reviewer picks one experiment from your sheet; run it live and explain the result.\n- **1 min · changeover.** The next participant shares their screen.","notes":"The reviewer, not the participant, chooses the experiment: that is the separation between who claims and who checks. A re-run that gives a different number is not a failure if the participant explains why (sampling, a new model version, one run per cell).","minutes":null,"lo":[]},{"id":"running-order","n":6,"title":"Who presents when","kind":"order","session":0,"hash":"c4e76038","md":"#### [capstone#running-order] Who presents when\n\n*Running order*\n\n| # | Participant | Repository | Experiment to re-run |\n| --- | --- | --- | --- |\n| 1 |  |  |  |\n| 2 |  |  |  |\n| 3 |  |  |  |\n| 4 |  |  |  |\n| 5 |  |  |  |\n| 6 |  |  |  |","notes":"Fill this before the call. Nine minutes per slot: four, four and one.","minutes":null,"lo":[]},{"id":"now-presenting","n":7,"title":"The sheet","kind":"presenting","session":0,"hash":"01d96bd9","md":"#### [capstone#now-presenting] The sheet\n\n*Now presenting*\n\n##### Re-run and questions","notes":"Press T to start the first timer. Questions to ask during the re-run: which setting did you fix, and why? What would make this claim stronger? Which check would catch the risk you named?","minutes":null,"lo":[]},{"id":"peer-feedback","n":8,"title":"Write one line for each presenter","kind":"content","session":0,"hash":"6f7d8bd2","md":"#### [capstone#peer-feedback] Write one line for each presenter\n\n*While others present*\n\n- The claim you found best backed, and why.\n- One claim that is larger than its runs.\n- A check you will copy into your own sheet.","notes":"Collect the lines in the call's chat; they are feedback, not scores. The rubric score is the reviewer's.","minutes":null,"lo":[]},{"id":"review","n":9,"title":"What six sheets found together","kind":"content","session":0,"hash":"2455fda9","md":"#### [capstone#review] What six sheets found together\n\n*After the reviews*\n\n- **Tokens.** Did every sheet find the same Arabic ratio, on which tokenisers?\n- **Effort.** Did the effort setting change reasoning tokens on every model chosen?\n- **Failures.** Which failure mode showed up most in live runs, and which check caught it?","notes":"Three minutes. Only live runs count here: compare across sheets, which is the first time the group has more than one run per cell.","minutes":null,"lo":[]},{"id":"what-next","n":10,"title":"Keep the sheet current, and take it further","kind":"content","session":0,"hash":"664a1e6b","md":"#### [capstone#what-next] Keep the sheet current, and take it further\n\n*What next*\n\n- **Re-date the sheet** when the model or the endpoint changes: names, limits and prices move monthly.\n- **Building on models:** DEV-LLM-201 Building Applications on Language Models takes the tool loop and the checks further.\n- **Reading claims:** FND-AIC-103 Reading AI Evidence: Benchmarks, Claims and Statistics weighs published results the way this sheet weighs runs.","notes":"Certificate: completion with assessed work. Record the scenario check, the lab notebooks and the sheet score with the programme office after the call.","minutes":null,"lo":[]}],"activities":[],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"capstone.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

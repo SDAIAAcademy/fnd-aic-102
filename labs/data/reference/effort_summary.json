@@ -1,0 +1,26 @@
+{
+ "none": {
+  "right": 9,
+  "of": 20,
+  "completion_tokens": 324,
+  "reasoning_tokens": 0,
+  "seconds": 11.6,
+  "tokens_per_right_answer": 36.0
+ },
+ "low": {
+  "right": 16,
+  "of": 20,
+  "completion_tokens": 6222,
+  "reasoning_tokens": 5905,
+  "seconds": 77.1,
+  "tokens_per_right_answer": 388.9
+ },
+ "high": {
+  "right": 16,
+  "of": 20,
+  "completion_tokens": 35364,
+  "reasoning_tokens": 35070,
+  "seconds": 400.9,
+  "tokens_per_right_answer": 2210.2
+ }
+}

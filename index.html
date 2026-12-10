@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="page" data-track="foundations">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Language Models Work · SDAIA Academy</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<meta name="description" content="Measure how a language model behaves in Arabic and English, and back every claim with a logged run">
+<link rel="icon" href="_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="stylesheet" href="_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo" id="logo"></div><nav><a href="slides/day1.html">Slides</a><a href="practice.html">Practice</a><a href="index.md" type="text/markdown">Markdown</a></nav></div>
+<div class="kicker">Data &amp; AI Foundations Track · SDAIA Academy · FND-AIC-102</div>
+<h1>How Language Models Work<span class="sub ar" lang="ar" dir="rtl">كيف تعمل النماذج اللغوية</span></h1>
+<p>Measure how a language model behaves in Arabic and English, and back every claim with a logged run</p>
+<div class="meta"><span class="track">Data &amp; AI Foundations Track</span><span>2 teaching days + capstone day</span><span>16 hours</span><span>Level 100</span></div>
+</div>
+</header>
+<main class="wrap">
+<h2>About the course</h2>
+<p>Participants test language model behaviour with small logged experiments. They count Arabic and English tokens, read next-token probabilities from a small open-weight model, vary sampling, probe long-context recall, write a minimal tool-calling loop and measure what extra reasoning effort buys. The output is a behaviour sheet for one model, each claim backed by a run.</p>
+<p><b>Who it is for:</b> Beginners. Graduates, career changers and computing professionals preparing for Developer or Specialist courses, who can run a Python notebook but have not yet studied AI methods.</p>
+<p><b>Format:</b> Workshop: two days with labs and a tracked follow-up task</p>
+<h2>The case study</h2>
+<div class="note info"><b>Tandub Language Services.</b> Tandub Language Services is a fictional translation and localisation firm whose quality team must decide what a small hosted open-weight model can be trusted with before it drafts bilingual client notices. Participants work on its synthetic data, generated with a fixed seed: 24 parallel Arabic and English notices with names, numbers and dates, three probability tables, an archive for recall tests, a glossary and rate card behind a search stub, twenty tasks with answers a program can check, and ten transcripts.</div>
+<h2>The course</h2>
+<div class="day">
+<div class="day-head c-teal"><div><div class="t">Day 1 · 4 sessions · 3 labs</div><h3>Tokens, prediction and how models are made</h3></div><a class="btn" href="slides/day1.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Tokens and Arabic script</b><br>How a tokeniser splits Arabic and English text, and why the count is the unit of cost and of context<ul><li>Count the tokens of the same notice in Arabic and English with two tokenisers</li><li>Explain why diacritics, digits and names change a token count</li><li>Turn a tokens-per-word ratio into a cost and a context budget</li></ul></td><td><a href="labs/D1_1_token_counts.ipynb">Lab 1.1 · Arabic and English token counts</a> <span class="muted">(80 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/fnd-aic-102/blob/main/labs/D1_1_token_counts.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>One token at a time</b><br>Attention in outline, a probability over the vocabulary at every step, and how temperature and top-p reshape it<ul><li>Describe generation as repeated next-token prediction over a probability table</li><li>Predict how temperature changes the share of each next token</li><li>Check a prediction against logged samples drawn with a fixed seed</li></ul></td><td><a href="labs/D1_2_sampling.ipynb">Lab 1.2 · Sampling at three temperatures</a> <span class="muted">(85 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/fnd-aic-102/blob/main/labs/D1_2_sampling.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>How models are made</b><br>Pretraining, post-training, reasoning effort and the knowledge cut-off, read from a real model card into a labelled lifecycle diagram<ul><li>Place pretraining, post-training and reasoning effort on one lifecycle diagram</li><li>Read a model card for what it states and what it leaves out</li><li>Explain what a knowledge cut-off limits and how fresh context works around it</li></ul></td><td>No lab</td></tr>
+<tr><td>4</td><td><b>Context windows and recall</b><br>What fits in a context window, what falls out, and how to test whether a fact placed in it is recalled<ul><li>Explain a context window as a token budget shared by input and output</li><li>Design a recall test with one fact at five positions and three lengths</li><li>Read a recall table without claiming more than the runs show</li></ul></td><td><a href="labs/D1_3_recall.ipynb">Lab 1.3 · Long-context recall at five positions</a> <span class="muted">(80 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/fnd-aic-102/blob/main/labs/D1_3_recall.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-cyan"><div><div class="t">Day 2 · 3 sessions · 2 labs</div><h3>Tools, effort and failure modes</h3></div><a class="btn" href="slides/day2.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>The program runs the tools</b><br>A tool call is text that a program parses and executes; retrieval puts fresh text into the context<ul><li>Write a tool-calling loop in about 30 lines with a calculator and a search stub</li><li>Mark which steps of a log the model performed and which the program performed</li><li>Treat a search result as data, even when it contains an instruction</li></ul></td><td><a href="labs/D2_1_tool_loop.ipynb">Lab 2.1 · A 30-line tool-calling loop</a> <span class="muted">(90 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/fnd-aic-102/blob/main/labs/D2_1_tool_loop.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>What extra effort buys</b><br>Reasoning effort spends tokens before the answer: measure what it costs and what it buys on tasks a program can check<ul><li>Run the same tasks at three reasoning-effort levels</li><li>Grade answers by code and compute accuracy, tokens and time per level</li><li>Write a note on what extra effort cost and what it bought</li></ul></td><td><a href="labs/D2_2_effort.ipynb">Lab 2.2 · Reasoning effort on twenty verifiable tasks</a> <span class="muted">(85 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/fnd-aic-102/blob/main/labs/D2_2_effort.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Failure modes</b><br>Fabrication, outdated facts, lost context, sycophancy, injected instructions and jagged capability, each with a check that catches it, and the behaviour sheet brief<ul><li>Name the failure mode a transcript shows</li><li>Name a check that catches each failure mode</li><li>Plan a behaviour sheet whose every claim cites a logged run</li></ul></td><td>No lab</td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-amber"><div><div class="t">Capstone</div><h3>Behaviour sheet review</h3></div><a class="btn" href="slides/capstone.html">Open the slides</a></div>
+<div class="scroll"><table><tr><td>Each participant presents the sheet in four minutes, then re-runs one experiment and answers questions in four</td></tr></table></div>
+</div>
+<h2>Capstone</h2>
+<div class="two">
+<div><p>A one-page behaviour sheet for a chosen model, each claim linked to a logged run, reviewed in a follow-up call</p><p><b>What you submit:</b> An individual task, submitted as a public GitHub repository link within two weeks of the workshop. The repository holds the behaviour sheet, the run logs every claim cites, and the notebooks that wrote them. Only synthetic or public text is sent to any model.</p><p><b>Format:</b> 4 min talk and demo · 4 min Q&amp;A</p></div>
+<div><h3>Rubric</h3><div class="bar c-teal"><span>Every claim cites a logged run of your own<i style="--w:100%"></i></span><b>25%</b></div><div class="bar c-cyan"><span>Claims match what the runs show, unflattering results included<i style="--w:100%"></i></span><b>25%</b></div><div class="bar c-coral"><span>Coverage of the five experiments<i style="--w:80%"></i></span><b>20%</b></div><div class="bar c-purple"><span>A check named for each risk the sheet reports<i style="--w:60%"></i></span><b>15%</b></div><div class="bar c-amber"><span>The re-run in the call reproduces a result and is explained<i style="--w:60%"></i></span><b>15%</b></div></div>
+</div>
+<h2>Outcomes</h2>
+<p>By the end of the course, participants can:</p>
+<div class="day"><div class="scroll"><table>
+<tr><th></th><th>Outcomes</th><th>Level</th><th>Evidence</th></tr>
+<tr><td><b>LO1</b></td><td>Explain how a model generates text by repeated next-token prediction and how sampling settings change the output, given probability tables for three prompts</td><td>Awareness</td><td>predictions checked against 20 logged samples per setting</td></tr>
+<tr><td><b>LO2</b></td><td>Measure token counts for parallel Arabic and English text across two tokenisers, given parallel text with names, numbers and dates</td><td>Applied</td><td>a tokens-per-word table with cost and context implications</td></tr>
+<tr><td><b>LO3</b></td><td>Describe how pretraining, post-training and reasoning effort shape an assistant's answers, and what a knowledge cut-off limits, given a model card and the participant's reasoning-effort runs</td><td>Awareness</td><td>a labelled lifecycle diagram and a note on what extra effort cost and bought</td></tr>
+<tr><td><b>LO4</b></td><td>Implement a minimal tool-calling loop and mark which steps the model and the program each perform, given a model endpoint, a calculator and a search stub</td><td>Applied</td><td>a working script with its annotated log</td></tr>
+<tr><td><b>LO5</b></td><td>Identify typical failure modes in model transcripts and name a check that catches each, given ten transcripts showing fabrication, outdated facts, lost context, sycophancy and injected instructions</td><td>Awareness</td><td>a classification sheet, at least eight of ten correct</td></tr>
+</table></div></div>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card c-teal"><h3>Open-weight model runtime, local or hosted</h3><p>llama.cpp · Ollama · a provided hosted endpoint</p></div>
+<div class="card c-cyan"><h3>Tokeniser library</h3><p>Hugging Face tokenizers · tiktoken</p></div>
+</div>
+<h2>Before you start</h2>
+<h3>Prerequisites</h3>
+<ul><li>Runs a Python notebook and edits short scripts (FND-PRG-101 or equivalent)</li></ul>
+<div class="note tip">The labs are notebooks. Open each one in Google Colab from the table above, or clone the repository and run them locally.</div>
+<h2>Sources</h2>
+<h3>National references</h3>
+<ul><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf">SDAIA: Generative Artificial Intelligence Guidelines for Government (SDAIA-P116, version 1, May 2025)</a></li><li><a href="https://sdaia.gov.sa/ar/SDAIA/about/Files/GenAIGuidelinesForGovernmentARCompressed.pdf">سدايا: مبادئ الذكاء الاصطناعي التوليدي للجهات الحكومية (SDAIA-P116، الإصدار 1، مايو 2025)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Files/GenerativeAIPublicEN.pdf">SDAIA: Generative Artificial Intelligence Guidelines for Public (SDAIA-P115, version 1, May 2025)</a></li><li><a href="https://sdaia.gov.sa/ar/SDAIA/about/Files/GenerativeAIPublicAR.pdf">سدايا: مبادئ الذكاء الاصطناعي التوليدي للعموم (SDAIA-P115، الإصدار 1، مايو 2025)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Pages/RegulationsAndPolicies.aspx">SDAIA: Regulations and policies (index page)</a></li></ul>
+<h3>The model under test and its endpoint</h3>
+<ul><li><a href="https://huggingface.co/LiquidAI/LFM3-1.7B">LiquidAI LFM3-1.7B model card (read 25 November 2026)</a></li><li><a href="https://openrouter.ai/api/v1/models">OpenRouter: list of models and their supported parameters</a></li><li><a href="https://openrouter.ai/docs/api_reference/parameters">OpenRouter: request parameters (temperature, seed, logprobs, top_logprobs, reasoning)</a></li><li><a href="https://openrouter.ai/docs/guides/best-practices/reasoning-tokens">OpenRouter: reasoning tokens and effort levels</a></li><li><a href="https://openrouter.ai/docs/api_reference/limits">OpenRouter: rate limits for free models</a></li></ul>
+<h3>Tokeniser libraries</h3>
+<ul><li><a href="https://github.com/openai/tiktoken">tiktoken (BPE tokeniser library)</a></li><li><a href="https://github.com/huggingface/tokenizers">Hugging Face tokenizers</a></li></ul>
+<h3>Model runtimes (examples of the runtime slot)</h3>
+<ul><li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li><li><a href="https://github.com/ollama/ollama">Ollama</a></li></ul>
+<h2>Files and links</h2>
+<div class="files">
+<a href="practice.html"><b>practice.html</b><span>Practice questions with feedback</span></a>
+<a href="index.md"><b>index.md</b><span>This page as Markdown, for an AI assistant</span></a>
+<a href="llms.txt"><b>llms.txt</b><span>The course for AI assistants (llms.txt)</span></a>
+<a href="https://github.com/SDAIAAcademy/fnd-aic-102"><b>SDAIAAcademy/fnd-aic-102</b><span>The course repository</span></a>
+</div>
+</main>
+<footer><div class="wrap">SDAIA Academy · Data &amp; AI Foundations Track · How Language Models Work<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit c61cd70</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:08Z","version":"2027.1.0","commit":"c61cd70"},"course":{"id":"fnd-aic-102","code":"FND-AIC-102","title":"How Language Models Work","track":"foundations","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/fnd-aic-102/","repo":"SDAIAAcademy/fnd-aic-102","home":"index.html"},"ai":{"context":{"course":"context/course.md","courseJs":"context/course.js","day":null,"llms":"llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="_engine/academy.js"></script>
+</body>
+</html>
