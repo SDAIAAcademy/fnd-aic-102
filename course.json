@@ -1,0 +1,488 @@
+{
+  "$schema": "https://sdaiaacademy.github.io/engine/schemas/course.schema.json",
+  "engine": "1",
+  "id": "fnd-aic-102",
+  "code": "FND-AIC-102",
+  "version": "2027.1.0",
+  "lang": "en",
+  "title": {
+    "en": "How Language Models Work",
+    "ar": "كيف تعمل النماذج اللغوية"
+  },
+  "tagline": "Measure how a language model behaves in Arabic and English, and back every claim with a logged run",
+  "description": "Participants test language model behaviour with small logged experiments. They count Arabic and English tokens, read next-token probabilities from a small open-weight model, vary sampling, probe long-context recall, write a minimal tool-calling loop and measure what extra reasoning effort buys. The output is a behaviour sheet for one model, each claim backed by a run.",
+  "track": "foundations",
+  "level": 100,
+  "audience": "Beginners. Graduates, career changers and computing professionals preparing for Developer or Specialist courses, who can run a Python notebook but have not yet studied AI methods.",
+  "prerequisites": [
+    "Runs a Python notebook and edits short scripts (FND-PRG-101 or equivalent)"
+  ],
+  "site": {
+    "url": "https://sdaiaacademy.github.io/fnd-aic-102/",
+    "repo": "SDAIAAcademy/fnd-aic-102"
+  },
+  "outcomes": [
+    {
+      "id": "LO1",
+      "text": "Explain how a model generates text by repeated next-token prediction and how sampling settings change the output, given probability tables for three prompts",
+      "level": "Awareness",
+      "evidence": "predictions checked against 20 logged samples per setting"
+    },
+    {
+      "id": "LO2",
+      "text": "Measure token counts for parallel Arabic and English text across two tokenisers, given parallel text with names, numbers and dates",
+      "level": "Applied",
+      "evidence": "a tokens-per-word table with cost and context implications"
+    },
+    {
+      "id": "LO3",
+      "text": "Describe how pretraining, post-training and reasoning effort shape an assistant's answers, and what a knowledge cut-off limits, given a model card and the participant's reasoning-effort runs",
+      "level": "Awareness",
+      "evidence": "a labelled lifecycle diagram and a note on what extra effort cost and bought"
+    },
+    {
+      "id": "LO4",
+      "text": "Implement a minimal tool-calling loop and mark which steps the model and the program each perform, given a model endpoint, a calculator and a search stub",
+      "level": "Applied",
+      "evidence": "a working script with its annotated log"
+    },
+    {
+      "id": "LO5",
+      "text": "Identify typical failure modes in model transcripts and name a check that catches each, given ten transcripts showing fabrication, outdated facts, lost context, sycophancy and injected instructions",
+      "level": "Awareness",
+      "evidence": "a classification sheet, at least eight of ten correct"
+    }
+  ],
+  "case_study": {
+    "name": "Tandub Language Services",
+    "summary": "Tandub Language Services is a fictional translation and localisation firm whose quality team must decide what a small hosted open-weight model can be trusted with before it drafts bilingual client notices. Participants work on its synthetic data, generated with a fixed seed: 24 parallel Arabic and English notices with names, numbers and dates, three probability tables, an archive for recall tests, a glossary and rate card behind a search stub, twenty tasks with answers a program can check, and ten transcripts."
+  },
+  "format": "workshop",
+  "format_note": "Workshop: two days with labs and a tracked follow-up task",
+  "hours": {
+    "instruction": 5,
+    "lab": 7,
+    "guided_self_study": 2,
+    "assessment": 1,
+    "capstone": 1
+  },
+  "unit": "day",
+  "days": [
+    {
+      "id": "day1",
+      "kind": "day",
+      "title": "Tokens, prediction and how models are made",
+      "deck": "slides/day1.html",
+      "subtitle": "From the pieces a model reads to the stages that made it",
+      "sessions": [
+        {
+          "title": "Tokens and Arabic script",
+          "minutes": 125,
+          "lo": [
+            "LO2"
+          ],
+          "summary": "How a tokeniser splits Arabic and English text, and why the count is the unit of cost and of context",
+          "outcomes": [
+            "Count the tokens of the same notice in Arabic and English with two tokenisers",
+            "Explain why diacritics, digits and names change a token count",
+            "Turn a tokens-per-word ratio into a cost and a context budget"
+          ],
+          "lab": {
+            "id": "1.1",
+            "title": "Arabic and English token counts",
+            "summary": "A tokens-per-word table for 24 parallel notices across two tokenisers, with what it means for cost and context",
+            "minutes": 80,
+            "href": "D1_1_token_counts.ipynb",
+            "steps": [
+              {
+                "text": "Run the setup cell and load the 24 parallel notices",
+                "minutes": 5
+              },
+              {
+                "text": "Count the tokens of every notice with both tokenisers",
+                "minutes": 15
+              },
+              {
+                "text": "Build the tokens-per-word table by language and tokeniser",
+                "minutes": 15
+              },
+              {
+                "text": "Find the notices that cost most and say why: diacritics, digits, names",
+                "minutes": 15
+              },
+              {
+                "text": "Write the cost line and the context line for one month of notices",
+                "minutes": 20
+              },
+              {
+                "text": "Write two claims for the behaviour sheet and log the run",
+                "minutes": 10
+              }
+            ],
+            "stretch": "Add a third encoding and say whether the Arabic penalty shrinks"
+          }
+        },
+        {
+          "title": "One token at a time",
+          "minutes": 125,
+          "lo": [
+            "LO1"
+          ],
+          "summary": "Attention in outline, a probability over the vocabulary at every step, and how temperature and top-p reshape it",
+          "outcomes": [
+            "Describe generation as repeated next-token prediction over a probability table",
+            "Predict how temperature changes the share of each next token",
+            "Check a prediction against logged samples drawn with a fixed seed"
+          ],
+          "lab": {
+            "id": "1.2",
+            "title": "Sampling at three temperatures",
+            "summary": "Predictions for three probability tables at three temperatures, checked against 20 logged samples per setting",
+            "minutes": 85,
+            "href": "D1_2_sampling.ipynb",
+            "steps": [
+              {
+                "text": "Load the three probability tables and read the top tokens",
+                "minutes": 10
+              },
+              {
+                "text": "Apply a temperature by hand to one table",
+                "minutes": 15
+              },
+              {
+                "text": "Predict the share of each token at temperatures 0, 0.7 and 1.5",
+                "minutes": 15
+              },
+              {
+                "text": "Draw 20 samples per setting with a fixed seed and compare",
+                "minutes": 20
+              },
+              {
+                "text": "Check your predictions against the 20 logged samples per setting",
+                "minutes": 15
+              },
+              {
+                "text": "Write the explanation of generation and log the run",
+                "minutes": 10
+              }
+            ],
+            "stretch": "Add top-p 0.9 and say which tokens it removes from each table"
+          }
+        },
+        {
+          "title": "How models are made",
+          "minutes": 45,
+          "lo": [
+            "LO3"
+          ],
+          "summary": "Pretraining, post-training, reasoning effort and the knowledge cut-off, read from a real model card into a labelled lifecycle diagram",
+          "outcomes": [
+            "Place pretraining, post-training and reasoning effort on one lifecycle diagram",
+            "Read a model card for what it states and what it leaves out",
+            "Explain what a knowledge cut-off limits and how fresh context works around it"
+          ]
+        },
+        {
+          "title": "Context windows and recall",
+          "minutes": 95,
+          "lo": [
+            "LO3",
+            "LO5"
+          ],
+          "summary": "What fits in a context window, what falls out, and how to test whether a fact placed in it is recalled",
+          "outcomes": [
+            "Explain a context window as a token budget shared by input and output",
+            "Design a recall test with one fact at five positions and three lengths",
+            "Read a recall table without claiming more than the runs show"
+          ],
+          "lab": {
+            "id": "1.3",
+            "title": "Long-context recall at five positions",
+            "summary": "A recall table for one archive fact placed at five positions in haystacks of three lengths",
+            "minutes": 80,
+            "href": "D1_3_recall.ipynb",
+            "steps": [
+              {
+                "text": "Check the endpoint and key, or switch to the logged runs",
+                "minutes": 10
+              },
+              {
+                "text": "Build haystacks of three lengths from the archive",
+                "minutes": 15
+              },
+              {
+                "text": "Place the fact at five positions and send each prompt",
+                "minutes": 20
+              },
+              {
+                "text": "Score the answers by code and build the recall table",
+                "minutes": 20
+              },
+              {
+                "text": "Write what the table shows and what it does not, and log the run",
+                "minutes": 15
+              }
+            ],
+            "stretch": "Place two facts at once and test whether the second one is recalled"
+          }
+        }
+      ]
+    },
+    {
+      "id": "day2",
+      "kind": "day",
+      "title": "Tools, effort and failure modes",
+      "deck": "slides/day2.html",
+      "subtitle": "Who runs the tools, what extra thinking buys, and how fluent answers fail",
+      "sessions": [
+        {
+          "title": "The program runs the tools",
+          "minutes": 130,
+          "lo": [
+            "LO4",
+            "LO5"
+          ],
+          "summary": "A tool call is text that a program parses and executes; retrieval puts fresh text into the context",
+          "outcomes": [
+            "Write a tool-calling loop in about 30 lines with a calculator and a search stub",
+            "Mark which steps of a log the model performed and which the program performed",
+            "Treat a search result as data, even when it contains an instruction"
+          ],
+          "lab": {
+            "id": "2.1",
+            "title": "A 30-line tool-calling loop",
+            "summary": "A minimal loop over a calculator and a glossary search stub, with its log annotated step by step",
+            "minutes": 90,
+            "href": "D2_1_tool_loop.ipynb",
+            "steps": [
+              {
+                "text": "Read the loop: model steps and program steps",
+                "minutes": 10
+              },
+              {
+                "text": "Write the calculator and the search stub",
+                "minutes": 15
+              },
+              {
+                "text": "Write the loop in at most 30 lines",
+                "minutes": 25
+              },
+              {
+                "text": "Run three requests and save the log",
+                "minutes": 15
+              },
+              {
+                "text": "Mark each log line as a model or a program step",
+                "minutes": 15
+              },
+              {
+                "text": "Read what the loop did with an injected instruction",
+                "minutes": 10
+              }
+            ],
+            "stretch": "Add a stop rule and log a request that hits it"
+          }
+        },
+        {
+          "title": "What extra effort buys",
+          "minutes": 100,
+          "lo": [
+            "LO3"
+          ],
+          "summary": "Reasoning effort spends tokens before the answer: measure what it costs and what it buys on tasks a program can check",
+          "outcomes": [
+            "Run the same tasks at three reasoning-effort levels",
+            "Grade answers by code and compute accuracy, tokens and time per level",
+            "Write a note on what extra effort cost and what it bought"
+          ],
+          "lab": {
+            "id": "2.2",
+            "title": "Reasoning effort on twenty verifiable tasks",
+            "summary": "Twenty tasks with checkable answers run at three effort levels on the provided endpoint, graded by code",
+            "minutes": 85,
+            "href": "D2_2_effort.ipynb",
+            "steps": [
+              {
+                "text": "Load the twenty tasks and the grader",
+                "minutes": 10
+              },
+              {
+                "text": "Run each task at three effort levels, or read the logged runs",
+                "minutes": 20
+              },
+              {
+                "text": "Grade by code and compute accuracy per level",
+                "minutes": 15
+              },
+              {
+                "text": "Compute tokens and time per level and the cost of one correct answer",
+                "minutes": 20
+              },
+              {
+                "text": "List the tasks that changed with effort and those that never did",
+                "minutes": 10
+              },
+              {
+                "text": "Write the effort note and log the run",
+                "minutes": 10
+              }
+            ],
+            "stretch": "Repeat the low and high levels on a second model and compare the two notes"
+          }
+        },
+        {
+          "title": "Failure modes",
+          "minutes": 100,
+          "lo": [
+            "LO5"
+          ],
+          "summary": "Fabrication, outdated facts, lost context, sycophancy, injected instructions and jagged capability, each with a check that catches it, and the behaviour sheet brief",
+          "outcomes": [
+            "Name the failure mode a transcript shows",
+            "Name a check that catches each failure mode",
+            "Plan a behaviour sheet whose every claim cites a logged run"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capstone",
+      "kind": "capstone",
+      "title": "Behaviour sheet review",
+      "deck": "slides/capstone.html",
+      "subtitle": "Each participant presents the sheet in four minutes, then re-runs one experiment and answers questions in four"
+    }
+  ],
+  "labs": {
+    "kind": "notebooks",
+    "base": "labs/"
+  },
+  "tools": [
+    {
+      "slot": "Open-weight model runtime, local or hosted",
+      "examples": [
+        "llama.cpp",
+        "Ollama",
+        "a provided hosted endpoint"
+      ]
+    },
+    {
+      "slot": "Tokeniser library",
+      "examples": [
+        "Hugging Face tokenizers",
+        "tiktoken"
+      ]
+    }
+  ],
+  "checks": {
+    "sessions_per_day": null,
+    "session_lab": false,
+    "lab_minutes": null
+  },
+  "capstone": {
+    "summary": "A one-page behaviour sheet for a chosen model, each claim linked to a logged run, reviewed in a follow-up call",
+    "submission": "An individual task, submitted as a public GitHub repository link within two weeks of the workshop. The repository holds the behaviour sheet, the run logs every claim cites, and the notebooks that wrote them. Only synthetic or public text is sent to any model.",
+    "talk_minutes": 4,
+    "qa_minutes": 4,
+    "rubric": [
+      {
+        "criterion": "Every claim cites a logged run of your own",
+        "weight": 25
+      },
+      {
+        "criterion": "Claims match what the runs show, unflattering results included",
+        "weight": 25
+      },
+      {
+        "criterion": "Coverage of the five experiments",
+        "weight": 20
+      },
+      {
+        "criterion": "A check named for each risk the sheet reports",
+        "weight": 15
+      },
+      {
+        "criterion": "The re-run in the call reproduces a result and is explained",
+        "weight": 15
+      }
+    ]
+  },
+  "sources": [
+    {
+      "group": "National references",
+      "items": [
+        {
+          "title": "SDAIA: Generative Artificial Intelligence Guidelines for Government (SDAIA-P116, version 1, May 2025)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
+        },
+        {
+          "title": "سدايا: مبادئ الذكاء الاصطناعي التوليدي للجهات الحكومية (SDAIA-P116، الإصدار 1، مايو 2025)",
+          "url": "https://sdaia.gov.sa/ar/SDAIA/about/Files/GenAIGuidelinesForGovernmentARCompressed.pdf"
+        },
+        {
+          "title": "SDAIA: Generative Artificial Intelligence Guidelines for Public (SDAIA-P115, version 1, May 2025)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenerativeAIPublicEN.pdf"
+        },
+        {
+          "title": "سدايا: مبادئ الذكاء الاصطناعي التوليدي للعموم (SDAIA-P115، الإصدار 1، مايو 2025)",
+          "url": "https://sdaia.gov.sa/ar/SDAIA/about/Files/GenerativeAIPublicAR.pdf"
+        },
+        {
+          "title": "SDAIA: Regulations and policies (index page)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Pages/RegulationsAndPolicies.aspx"
+        }
+      ]
+    },
+    {
+      "group": "The model under test and its endpoint",
+      "items": [
+        {
+          "title": "LiquidAI LFM3-1.7B model card (read 25 November 2026)",
+          "url": "https://huggingface.co/LiquidAI/LFM3-1.7B"
+        },
+        {
+          "title": "OpenRouter: list of models and their supported parameters",
+          "url": "https://openrouter.ai/api/v1/models"
+        },
+        {
+          "title": "OpenRouter: request parameters (temperature, seed, logprobs, top_logprobs, reasoning)",
+          "url": "https://openrouter.ai/docs/api_reference/parameters"
+        },
+        {
+          "title": "OpenRouter: reasoning tokens and effort levels",
+          "url": "https://openrouter.ai/docs/guides/best-practices/reasoning-tokens"
+        },
+        {
+          "title": "OpenRouter: rate limits for free models",
+          "url": "https://openrouter.ai/docs/api_reference/limits"
+        }
+      ]
+    },
+    {
+      "group": "Tokeniser libraries",
+      "items": [
+        {
+          "title": "tiktoken (BPE tokeniser library)",
+          "url": "https://github.com/openai/tiktoken"
+        },
+        {
+          "title": "Hugging Face tokenizers",
+          "url": "https://github.com/huggingface/tokenizers"
+        }
+      ]
+    },
+    {
+      "group": "Model runtimes (examples of the runtime slot)",
+      "items": [
+        {
+          "title": "llama.cpp",
+          "url": "https://github.com/ggml-org/llama.cpp"
+        },
+        {
+          "title": "Ollama",
+          "url": "https://github.com/ollama/ollama"
+        }
+      ]
+    }
+  ]
+}

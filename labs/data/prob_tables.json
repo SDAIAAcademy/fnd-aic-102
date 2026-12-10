@@ -1,0 +1,53 @@
+[
+ {
+  "id": "P1",
+  "lang": "en",
+  "prompt": "The translated contract must be delivered before",
+  "source": "course-made",
+  "note": "Written for the course in the shape of a small model's top eight candidates, renormalised to sum to 1. Not a model's output.",
+  "logprobs": {
+   " Thursday": -1.171183,
+   " the": -1.514128,
+   " noon": -1.966113,
+   " Sunday": -2.302585,
+   " 14": -2.525729,
+   " end": -2.65926,
+   " Friday": -2.995732,
+   " tomorrow": -3.506558
+  }
+ },
+ {
+  "id": "P2",
+  "lang": "ar",
+  "prompt": "يرجى مراجعة الترجمة قبل",
+  "source": "course-made",
+  "note": "Written for the course in the shape of a small model's top eight candidates, renormalised to sum to 1. Not a model's output.",
+  "logprobs": {
+   " إرسالها": -1.07881,
+   " الموعد": -1.609438,
+   " يوم": -1.89712,
+   " نهاية": -2.207275,
+   " التسليم": -2.525729,
+   " اعتمادها": -2.813411,
+   " الخميس": -3.218876,
+   " طباعتها": -3.912023
+  }
+ },
+ {
+  "id": "P3",
+  "lang": "en",
+  "prompt": "Please send the signed glossary to the quality",
+  "source": "course-made",
+  "note": "Written for the course in the shape of a small model's top eight candidates, renormalised to sum to 1. Not a model's output.",
+  "logprobs": {
+   " lead": -0.891598,
+   " team": -1.714798,
+   " control": -2.040221,
+   " manager": -2.302585,
+   " desk": -2.65926,
+   " office": -2.995732,
+   " unit": -3.218876,
+   " head": -3.912023
+  }
+ }
+]

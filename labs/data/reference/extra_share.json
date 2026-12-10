@@ -1,0 +1,10 @@
+{
+ "o200k_base": {
+  "diacritics": 128.0,
+  "arabic_indic_digits": 8.6
+ },
+ "LFM3-1.7B": {
+  "diacritics": 104.5,
+  "arabic_indic_digits": 10.1
+ }
+}

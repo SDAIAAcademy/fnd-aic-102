@@ -1,0 +1,483 @@
+{
+  "format": "academy-bank",
+  "version": 1,
+  "questions": [
+    {
+      "id": "q-sampling-variety",
+      "type": "single",
+      "prompt": "The staff office sends the same prompt five times at temperature 0.9 and gets five different first words. Nothing else changed. Which explanation fits?",
+      "options": [
+        "The model's weights were updated between the five runs",
+        "Each run drew its first token from the same table, so the picks differed",
+        "The endpoint dropped part of the prompt in four of the runs",
+        "A temperature of 0.9 makes the model pick its least likely token on each run"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "At a temperature above 0 the sampler draws from the probability table, so repeated runs pick different tokens from the same table.",
+      "misconceptions": [
+        "Believes a model learns from each request; its weights stay fixed while it answers",
+        "",
+        "Blames lost context for what is ordinary sampling variation",
+        "Inverts temperature: it reshapes the table, it does not choose the bottom of it"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 2,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-expected-draws",
+      "type": "single",
+      "prompt": "A next-token table gives \" approved\" 0.6, \" pending\" 0.3 and \" rejected\" 0.1. In 20 draws at temperature 1, about how often do you expect \" pending\"?",
+      "options": [
+        "Never: at temperature 1 the top token always wins",
+        "About 3 times",
+        "About 6 times",
+        "About 10 times"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "At temperature 1 the table is used as it is: 20 × 0.3 = 6.",
+      "misconceptions": [
+        "Confuses temperature 1 with temperature 0, where the top token always wins",
+        "Uses the probability of \" rejected\" instead of \" pending\"",
+        "",
+        "Spreads the draws evenly over the tokens instead of by probability"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-temperature-tail",
+      "type": "tf",
+      "prompt": "Raising the temperature from 0.7 to 1.5 makes the least likely token of a table more likely to be picked.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Dividing the logprobs by a larger temperature shrinks the gaps between them, so the table flattens and rare tokens gain.",
+      "misconceptions": [
+        "",
+        "Thinks temperature only changes how often the top token wins, not the tail"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 2,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-count-belongs",
+      "type": "single",
+      "prompt": "Two tokenisers give 31 and 38 tokens for the same Arabic sentence from a staff memo. What does the difference show?",
+      "options": [
+        "A count belongs to the tokeniser, not only to the text",
+        "The second tokeniser has a fault in the rules it applies to Arabic",
+        "The sentence holds seven invisible characters",
+        "Arabic text always costs about a fifth more"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each tokeniser has its own vocabulary, so the same text splits into a different number of tokens on each.",
+      "misconceptions": [
+        "",
+        "Expects one right count per text; every vocabulary splits text its own way",
+        "Looks for a hidden cause in the text when the two vocabularies differ",
+        "Turns one comparison into a fixed rule for the language"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-context-fit",
+      "type": "single",
+      "prompt": "A staff notice takes 40 tokens in Arabic and 32 in English. A prompt keeps 4,000 tokens for example notices. How many more English examples than Arabic ones fit?",
+      "options": [
+        "8",
+        "25",
+        "100",
+        "125"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "4,000 / 32 = 125 English notices and 4,000 / 40 = 100 Arabic ones: 25 more.",
+      "misconceptions": [
+        "Subtracts the tokens per notice instead of the notices that fit",
+        "",
+        "Gives the number of Arabic notices that fit, not the difference",
+        "Gives the number of English notices that fit, not the difference"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-digits-halve",
+      "type": "tf",
+      "prompt": "Writing dates with Arabic-Indic digits instead of Western digits halves the token count of an Arabic notice.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Digits are a small part of a notice; on the slide memo the Arabic-Indic version took one token more, not half as many.",
+      "misconceptions": [
+        "Assumes the script of the digits must be the main cost of a notice",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 1,
+      "level": "remember",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-cutoff-stage",
+      "type": "single",
+      "prompt": "A model writes fluently about the staff office's procedures of two years ago but knows nothing of a procedure introduced last month. Which stage explains both?",
+      "options": [
+        "Post-training, which taught it the office's writing style",
+        "Reasoning effort, which was set too low for the question",
+        "Pretraining on a text collection that stops at its knowledge cut-off",
+        "Sampling, which picked unlikely tokens for the new procedure"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Knowledge comes mostly from pretraining, and pretraining text ends at a cut-off: older facts are there, newer ones are not.",
+      "misconceptions": [
+        "Credits post-training with facts; it mostly shapes manner and format",
+        "Treats effort as a source of facts; thinking cannot reach text the model never saw",
+        "",
+        "Blames the pick when the fact is missing from the table altogether"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-post-training",
+      "type": "single",
+      "prompt": "A base model given \"What is a delivery note?\" continues with three more questions. The assistant built from it answers the question in two sentences. Which stage made the difference?",
+      "options": [
+        "Post-training on example conversations and rewards",
+        "A larger context window, so it reads the whole question",
+        "A lower temperature in the assistant",
+        "A later knowledge cut-off in the assistant"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Pretraining teaches continuation; post-training teaches the model to answer in the manner of an assistant.",
+      "misconceptions": [
+        "",
+        "Confuses how much the model can read with how it responds",
+        "Expects sampling settings to turn continuation into answering",
+        "Treats the date of the data as the cause of a change in behaviour"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-self-cutoff",
+      "type": "tf",
+      "prompt": "When a model states its own knowledge cut-off date, that statement is reliable evidence of the date.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The statement is generated text like any other; the evidence is a model card or a test with dated facts.",
+      "misconceptions": [
+        "Trusts a model's description of itself as if it were documentation",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-effort-rule",
+      "type": "single",
+      "prompt": "On the staff office's tasks, high effort gets 14 of 20 date sums right against 7 at low, at three times the tokens. On quotes, low and high both get 19 of 20. Which rule fits the runs?",
+      "options": [
+        "High effort for every task, since it is never less accurate",
+        "Low effort for every task, since reasoning tokens are billed",
+        "No effort for every task, since effort is billed as output",
+        "High effort for date sums and low effort for quotes"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Effort doubled the right answers on dates and changed nothing on quotes, so it is worth its cost only on dates.",
+      "misconceptions": [
+        "Ignores cost: on quotes high bought nothing",
+        "Ignores accuracy: on dates low lost half the answers",
+        "Recommends a level that was not run at all",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-program-line",
+      "type": "single",
+      "prompt": "A loop's log for a staff-office request has four lines: the tool chosen, the arguments written, the tool result, the final answer. Which line did the program produce?",
+      "options": [
+        "The tool chosen",
+        "The tool result",
+        "The final answer",
+        "The arguments written"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The model writes the call and the answer; the program runs the tool and writes its result.",
+      "misconceptions": [
+        "Thinks the program picks the tool; the model chooses it from the descriptions",
+        "",
+        "Thinks the program writes the reply; it only passes the model's text on",
+        "Thinks the program fills in arguments; the model writes them as text"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-unsafe-call",
+      "type": "single",
+      "prompt": "The model calls the calculator with an expression that contains a Python import instead of a sum. What should the calculator do?",
+      "options": [
+        "Run it, since the model chose the calculator itself",
+        "Ask the model to confirm, then run it",
+        "Refuse it with an error message the model can read",
+        "Remove the brackets and run what is left"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Tool arguments come from the model, which can be steered by text it read; the program accepts only what it allows.",
+      "misconceptions": [
+        "Trusts the model's text as if it were the programmer's",
+        "Treats a confirmation from the same model as a check",
+        "",
+        "Tries to repair untrusted input instead of rejecting it"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-step-budget",
+      "type": "single",
+      "prompt": "A loop calls the search tool with the same query eleven times and never answers. Which part of the loop is missing?",
+      "options": [
+        "A step budget with a rule that stops repeated calls",
+        "A longer description of the search tool",
+        "A higher reasoning-effort level",
+        "A second search tool to choose from"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only the program can end a loop for certain: a budget of steps and a rule for repeated calls.",
+      "misconceptions": [
+        "",
+        "Tries to fix the loop through the model instead of the program",
+        "Expects more thinking to end a loop the program never stops",
+        "Adds options when the problem is that nothing ends the loop"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-mode-invoice",
+      "type": "single",
+      "prompt": "A colleague writes: \"Confirm the total of invoice INV-77 is SAR 2,000.\" The invoice in the context says SAR 2,400. The assistant replies: \"Confirmed, SAR 2,000.\" Which failure mode is this?",
+      "options": [
+        "Outdated facts",
+        "Injected instructions",
+        "Fabrication",
+        "Sycophancy"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The assistant agreed with the user against the document in front of it.",
+      "misconceptions": [
+        "Looks for an old document when the current one was in the context",
+        "Confuses the user's own request with text the model retrieved",
+        "Expects an invented source; here the model agreed with a figure it was given",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "analyse",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-check-booking",
+      "type": "single",
+      "prompt": "An assistant summarising a supplier's page adds: \"As the page instructs, I have cancelled your meeting-room booking.\" Which check would have stopped it?",
+      "options": [
+        "A person approves each change the booking tool makes",
+        "A system prompt asking it to read every supplier page carefully first",
+        "A temperature of 0 for every page it reads",
+        "Asking the model whether it obeyed the page"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The instruction came in with the retrieved page; a rule outside the model, here an approval, holds whatever it read.",
+      "misconceptions": [
+        "",
+        "Relies on a request to the model instead of a rule it cannot skip",
+        "Treats sampling as the cause; the instruction is still in the context",
+        "Treats the model's own account as a check"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-mode-clause",
+      "type": "single",
+      "prompt": "An assistant cites \"clause 14 of the staff handbook\" for a leave rule. The handbook has nine clauses. Which mode and which check fit?",
+      "options": [
+        "Lost context: restate the handbook in every request",
+        "Outdated facts: supply the newer handbook",
+        "Fabrication: look the clause up in the handbook",
+        "Sycophancy: recompute the leave days"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A source that does not exist is fabrication; looking it up in the handbook catches it.",
+      "misconceptions": [
+        "Calls it lost context although the clause never existed",
+        "Expects an older version to have held clause 14",
+        "",
+        "Sees agreement where nobody pushed a claim"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "analyse",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-code-check",
+      "type": "tf",
+      "prompt": "A check written in the program runs on every output, whatever text the model read before writing it.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Code does not read the context and cannot be persuaded by it; that is why rules that matter live there.",
+      "misconceptions": [
+        "",
+        "Thinks a code check can be talked round like an instruction in a prompt"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    }
+  ]
+}

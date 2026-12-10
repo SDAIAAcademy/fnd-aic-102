@@ -1,0 +1,14 @@
+[project]
+name = "fnd-aic-102-labs"
+version = "2027.1.0"
+description = "Lab notebooks for the SDAIA Academy course FND-AIC-102 How Language Models Work"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "tiktoken>=0.12",
+    "tokenizers>=0.22",
+    "huggingface-hub>=1.0",
+    "jupyterlab>=4.4",
+]
+
+[tool.uv]
+package = false

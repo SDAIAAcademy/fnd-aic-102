@@ -1,0 +1,23 @@
+{
+ "short": {
+  "0.0": "right",
+  "0.25": "right",
+  "0.5": "right",
+  "0.75": "right",
+  "1.0": "right"
+ },
+ "medium": {
+  "0.0": "right",
+  "0.25": "right",
+  "0.5": "twin",
+  "0.75": "right",
+  "1.0": "right"
+ },
+ "long": {
+  "0.0": "right",
+  "0.25": "missed",
+  "0.5": "twin",
+  "0.75": "missed",
+  "1.0": "right"
+ }
+}
